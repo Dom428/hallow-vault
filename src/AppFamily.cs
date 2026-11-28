@@ -178,10 +178,10 @@ namespace HallowVault
         Window BuildFamily(Window owner)
         {
             var w = Dialog("Hallow family backup", 760, owner);
-            var outer = new StackPanel { Margin = new Thickness(22, 16, 22, 18) };
+            var outer = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
             var title = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
             var ti = Icons.Make("vault", 20, Accent.Brush()); ti.Margin = new Thickness(0, 0, 10, 0); ti.VerticalAlignment = VerticalAlignment.Center; title.Children.Add(ti);
-            title.Children.Add(new TextBlock { Text = "Hallow family backup", FontSize = 17, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center });
+            title.Children.Add(new TextBlock { Text = "Hallow family backup", FontSize = 18, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
             outer.Children.Add(title);
             outer.Children.Add(Muted("One place for the whole Hallow family: every Hallow app's settings, Hallow Keys' and Hallow Authenticator's encrypted backups (copied exactly as they are - Vault never opens them), and Clips favourites if you like. Daily, and soon after something changes, to every destination below.", 12, 2));
             var body = new StackPanel();
@@ -195,7 +195,7 @@ namespace HallowVault
             {
                 var r = FamilyBackupNow(); if (r != "ok") { Status(r.Substring(6)); MessageBox.Show(w, char.ToUpper(r[6]) + r.Substring(7) + ".", "Hallow family backup", MessageBoxButton.OK, MessageBoxImage.Information); }
             };
-            var close = new Button { Content = "Close", Style = (Style)FindResource("Btn"), IsCancel = true };
+            var close = new Button { Content = "Close", Style = (Style)FindResource("Ghost"), IsCancel = true };
             close.Click += (s, e) => w.Close();
             buttons.Children.Add(restore); buttons.Children.Add(now); buttons.Children.Add(close); outer.Children.Add(buttons);
             Action fill = null;
@@ -260,7 +260,7 @@ namespace HallowVault
                     var dd = d; var cached = Cached(d.Path); var info = cached == null ? new Family.DestInfo { Reachable = true, Kind = "" } : cached.Item1;
                     var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 6) };
                     var dp = new DockPanel();
-                    var rm = new Button { Content = "Remove", Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top, ToolTip = "Stop backing up here (the versions already there stay)" };
+                    var rm = new Button { Content = "Remove", Style = (Style)FindResource("Ghost"), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top, ToolTip = "Stop backing up here (the versions already there stay)" };
                     rm.Click += (s, e) =>
                     {
                         if (!Snap.On && MessageBox.Show(w, "Stop backing up to " + dd.Path + "?\n\nThe versions already there stay where they are.", "Hallow family backup", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
@@ -351,8 +351,8 @@ namespace HallowVault
         Window BuildFamilyRestore(Window owner)
         {
             var w = Dialog("Restore the Hallow family", 780, owner);
-            var sp = new StackPanel { Margin = new Thickness(22, 16, 22, 18) };
-            sp.Children.Add(new TextBlock { Text = "Restore from the Hallow family backup", FontSize = 17, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 4) });
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
+            sp.Children.Add(new TextBlock { Text = "Restore from the Hallow family backup", FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
             sp.Children.Add(Muted("Pick a date, then the apps to put back. Settings go back only once that app is closed - Vault asks it to quit first - and the files they replace are kept. Hallow Keys and Authenticator backups go back as files into the folder that app restores from; you finish in that app. Test restore checks a version without restoring anything.", 12, 0));
             var dests = F.Dests.Where(d => { var c = Cached(d.Path); return c == null || c.Item1.Reachable; }).ToList();
             var top = new DockPanel { Margin = new Thickness(0, 8, 0, 6) };
@@ -368,7 +368,7 @@ namespace HallowVault
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
             var test = new Button { Content = "Test restore", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "Open the version and check every file in it against its SHA-256 - nothing is restored or changed" };
             var go = new Button { Content = "Restore ticked", Style = (Style)FindResource("Accent"), Margin = new Thickness(0, 0, 8, 0), IsEnabled = false };
-            var cancel = new Button { Content = "Close", Style = (Style)FindResource("Btn"), IsCancel = true };
+            var cancel = new Button { Content = "Close", Style = (Style)FindResource("Ghost"), IsCancel = true };
             row.Children.Add(test); row.Children.Add(go); row.Children.Add(cancel); sp.Children.Add(row);
             Family.Snapshot pickV = null; string pickDest = null; var boxes = new List<Tuple<CheckBox, Family.Group>>();
             Action showApps = () =>

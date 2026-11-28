@@ -66,6 +66,7 @@ namespace HallowVault
             { "#3A3248", "#DAD3E6" },   // Line
             { "#ECE8F4", "#1E1A26" },   // Text
             { "#8F88A0", "#6B6478" },   // Muted
+            { "#CFC8DC", "#423B50" },   // v1.17: quiet (Ghost) buttons' text, as in Hallow Hub
             { "#A98BE0", "#7A5CC0" },   // lilac
             { "#6ED28C", "#1E8E4F" },   // green
             { "#F0BE5A", "#A66A00" },   // amber

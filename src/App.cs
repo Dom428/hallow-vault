@@ -23,14 +23,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Vault")]
 [assembly: AssemblyProduct("Hallow Vault")]
 [assembly: AssemblyDescription("Backs up your game saves and the whole Hallow family, and puts any version back")]
-[assembly: AssemblyVersion("1.16.0.0")]
-[assembly: AssemblyFileVersion("1.16.0.0")]
+[assembly: AssemblyVersion("1.17.0.0")]
+[assembly: AssemblyFileVersion("1.17.0.0")]
 
 namespace HallowVault
 {
     public static class Program
     {
-        public const string Version = "1.16";
+        public const string Version = "1.17";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -187,14 +187,14 @@ namespace HallowVault
         Window BuildCrash(string file, Window owner)
         {
             var w = Dialog("Hallow Vault", 480, owner);
-            var sp = new StackPanel { Margin = new Thickness(22, 16, 22, 18) };
-            sp.Children.Add(new TextBlock { Text = "Hallow Vault closed unexpectedly last time", FontSize = 17, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap });
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
+            sp.Children.Add(new TextBlock { Text = "Hallow Vault closed unexpectedly last time", FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6), TextWrapping = TextWrapping.Wrap });
             var when = Crash.Last();
             sp.Children.Add(new TextBlock { Text = (when == null ? "" : "On " + when.Value.ToString("dddd d MMM, HH:mm") + ". ") + "A report was saved on this PC - nothing was sent anywhere. Your backups are fine.", Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap });
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
-            var det = new Button { Content = "Show details", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0) };
+            var det = new Button { Content = "Show details", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 8, 0) };
             det.Click += (s, e) => { try { Process.Start("notepad.exe", "\"" + file + "\""); } catch { } };
-            var fol = new Button { Content = "Open folder", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0) };
+            var fol = new Button { Content = "Open folder", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 8, 0) };
             fol.Click += (s, e) => { try { Process.Start("explorer.exe", "/select,\"" + file + "\""); } catch { } };
             var ok = new Button { Content = "OK", Style = (Style)FindResource("Accent"), MinWidth = 80, IsDefault = true, IsCancel = true };
             ok.Click += (s, e) => w.Close();
@@ -235,7 +235,7 @@ namespace HallowVault
         // ================================================================ v1.12: check backups (read-only) and games you add
         bool checking; string checkProgress; List<FolderCheck> checkResults; string checkScope;   // checkScope: null = the whole vault, else one game folder
         readonly Dictionary<string, ZipCheck> zipChecks = new Dictionary<string, ZipCheck>(StringComparer.OrdinalIgnoreCase);
-        Window checkWin; StackPanel checkBody; TextBlock checkState; Button checkBtn;
+        Window checkWin; StackPanel checkBody; TextBlock checkState;
         Dictionary<string, string> FolderNames(string root)
         {
             var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -335,14 +335,14 @@ namespace HallowVault
         Window BuildCheck(Window owner)
         {
             var w = Dialog("Check backups", 700, owner);
-            var sp = new StackPanel { Margin = new Thickness(22, 16, 22, 18) };
-            sp.Children.Add(new TextBlock { Text = "Check backups", FontSize = 17, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 4) });
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
+            sp.Children.Add(new TextBlock { Text = "Check backups", FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
             sp.Children.Add(new TextBlock { Text = "Every zip must open, every file in it must match its checksum, and the files must match the list Vault wrote down when it made the backup. This only reads - nothing is changed or deleted.", Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
             checkBody = new StackPanel(); sp.Children.Add(checkBody);
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
             var again = new Button { Content = "Check again", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0) };
             again.Click += (s, e) => { var g = checkScope == null ? null : games.FirstOrDefault(x => string.Equals(Backups.GameDir(Root, x), checkScope, StringComparison.OrdinalIgnoreCase)); RunCheck(g); };
-            var close = new Button { Content = "Close", Style = (Style)FindResource("Btn"), IsCancel = true };
+            var close = new Button { Content = "Close", Style = (Style)FindResource("Ghost"), IsCancel = true };
             close.Click += (s, e) => w.Close();
             row.Children.Add(again); row.Children.Add(close); sp.Children.Add(row);
             w.Content = sp; RefreshCheckWindow(); return w;
@@ -370,7 +370,7 @@ namespace HallowVault
                 foreach (var z in f.Zips.Where(x => x.Level > 0))
                 {
                     var zd = new DockPanel { Margin = new Thickness(20, 0, 0, 4) };
-                    var zz = z; var show = new Button { Content = "Open folder", Tag = "icon", Width = 28, Height = 26, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Show this backup in its folder" };
+                    var zz = z; var show = new Button { Content = "Open folder", Tag = "icon", Width = 28, Height = 26, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Show this backup in its folder" };
                     show.Click += (s, e) => { try { Process.Start("explorer.exe", "/select,\"" + zz.File + "\""); } catch { } };
                     DockPanel.SetDock(show, Dock.Right); zd.Children.Add(show);
                     var bi = System.IO.Path.GetFileNameWithoutExtension(z.File); DateTime made;
@@ -389,8 +389,8 @@ namespace HallowVault
         Window BuildCustom(CustomGame c, Window owner)
         {
             var w = Dialog(c == null ? "Add a game" : "Edit " + c.Name, 580, owner);
-            var sp = new StackPanel { Margin = new Thickness(22, 16, 22, 18) };
-            sp.Children.Add(new TextBlock { Text = c == null ? "Add a game" : "Edit " + c.Name, FontSize = 17, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
+            sp.Children.Add(new TextBlock { Text = c == null ? "Add a game" : "Edit " + c.Name, FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
             sp.Children.Add(new TextBlock { Text = "For a game no launcher knows - a DRM-free copy, an emulator, an old game. Vault backs up its save folders like any other game: daily, when you press Back up, and when it closes if you pick its program.", Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
             sp.Children.Add(new TextBlock { Text = "Name", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
             var nameBox = new TextBox { Style = (Style)FindResource("Field"), Text = c == null ? "" : c.Name }; sp.Children.Add(nameBox);
@@ -405,7 +405,7 @@ namespace HallowVault
                 foreach (var f in folders.ToList())
                 {
                     var ff = f; var d = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-                    var rm = new Button { Content = "Remove", Tag = "icon", Width = 28, Height = 26, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Stop backing up this folder (backups already made stay)" };
+                    var rm = new Button { Content = "Remove", Tag = "icon", Width = 28, Height = 26, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Stop backing up this folder (backups already made stay)" };
                     rm.Click += (s, e) => { folders.Remove(ff); redraw(); };
                     DockPanel.SetDock(rm, Dock.Right); d.Children.Add(rm);
                     var there = Directory.Exists(ff) || File.Exists(ff);
@@ -430,7 +430,7 @@ namespace HallowVault
             var exe = c == null ? null : c.Exe;
             var exeRow = new DockPanel();
             var exeText = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-            var clear = new Button { Content = "Clear", Tag = "icon", Width = 28, Height = 26, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0), ToolTip = "No program" };
+            var clear = new Button { Content = "Clear", Tag = "icon", Width = 28, Height = 26, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), Margin = new Thickness(8, 0, 0, 0), ToolTip = "No program" };
             var pickExe = new Button { Content = "Pick .exe...", Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0) };
             Action showExe = () => { exeText.Text = string.IsNullOrEmpty(exe) ? "None" : exe; exeText.ToolTip = exe; exeText.Foreground = string.IsNullOrEmpty(exe) ? (Brush)FindResource("Muted") : (Brush)FindResource("Text"); clear.Visibility = string.IsNullOrEmpty(exe) ? Visibility.Collapsed : Visibility.Visible; };
             clear.Click += (s, e) => { exe = null; showExe(); };
@@ -447,7 +447,7 @@ namespace HallowVault
             var row = new DockPanel { Margin = new Thickness(0, 14, 0, 0) };
             if (c != null)
             {
-                var remove = new Button { Content = "Remove game", Style = (Style)FindResource("Btn") };
+                var remove = new Button { Content = "Remove game", Style = (Style)FindResource("Ghost") };
                 remove.Click += (s, e) =>
                 {
                     var dir = Backups.GameDir(Root, c.ToGame()); var n = Backups.ZipsIn(dir).Count;
@@ -459,7 +459,7 @@ namespace HallowVault
                 DockPanel.SetDock(remove, Dock.Left); row.Children.Add(remove);
             }
             var btns = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-            var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), IsCancel = true };
+            var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 8, 0), IsCancel = true };
             var save = new Button { Content = "Save", Style = (Style)FindResource("Accent"), MinWidth = 80, IsDefault = true };
             save.Click += (s, e) =>
             {
@@ -490,8 +490,8 @@ namespace HallowVault
         Window BuildLog(Window owner)
         {
             var w = Dialog("Backup log", 760, owner);
-            var sp = new StackPanel { Margin = new Thickness(22, 16, 22, 18) };
-            sp.Children.Add(new TextBlock { Text = "Backup log", FontSize = 17, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 4) });
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
+            sp.Children.Add(new TextBlock { Text = "Backup log", FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
             sp.Children.Add(new TextBlock { Text = "Newest first - what was backed up, skipped, refused or failed. It stays on this PC.", Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 0, 0, 10) });
             var lst = new StackPanel(); var lines = Log.Recent(300);
             if (lines.Count == 0) lst.Children.Add(new TextBlock { Text = "Nothing yet.", Foreground = (Brush)FindResource("Muted") });
@@ -506,9 +506,9 @@ namespace HallowVault
             }
             sp.Children.Add(new ScrollViewer { Content = lst, MaxHeight = 440, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
-            var open = new Button { Content = "Open folder", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0) };
+            var open = new Button { Content = "Open folder", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 8, 0) };
             open.Click += (s, e) => { try { Process.Start("explorer.exe", System.IO.File.Exists(Log.File) ? "/select,\"" + Log.File + "\"" : "\"" + VaultSettings.Dir + "\""); } catch { } };
-            var close = new Button { Content = "Close", Style = (Style)FindResource("Btn"), IsCancel = true };
+            var close = new Button { Content = "Close", Style = (Style)FindResource("Ghost"), IsCancel = true };
             row.Children.Add(open); row.Children.Add(close); sp.Children.Add(row);
             w.Content = sp; return w;
         }
@@ -516,8 +516,8 @@ namespace HallowVault
         Window BuildFilters(Game g, Window owner)
         {
             var w = Dialog("Files to back up - " + g.Name, 560, owner);
-            var sp = new StackPanel { Margin = new Thickness(22, 16, 22, 18) };
-            sp.Children.Add(new TextBlock { Text = "Files to back up for " + g.Name, FontSize = 17, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
+            sp.Children.Add(new TextBlock { Text = "Files to back up for " + g.Name, FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4), TextWrapping = TextWrapping.Wrap });
             sp.Children.Add(new TextBlock { Text = "One pattern per line. * is any text, ? one character. \"*.sav\" matches by file name anywhere; \"Screenshots\\*\" matches a folder inside the save folder.", Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10) });
             List<string> inc0, exc0; S.Include.TryGetValue(g.Id, out inc0); S.Exclude.TryGetValue(g.Id, out exc0);
             Func<string, List<string>, TextBox> box = (label, cur) =>
@@ -543,7 +543,7 @@ namespace HallowVault
             };
             inc.TextChanged += (s, e) => recount(); exc.TextChanged += (s, e) => recount(); recount();
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
-            var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), IsCancel = true };
+            var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 8, 0), IsCancel = true };
             var save = new Button { Content = "Save", Style = (Style)FindResource("Accent"), MinWidth = 80 };
             save.Click += (s, e) =>
             {
@@ -774,8 +774,8 @@ namespace HallowVault
         Window BuildImport(string folder, MoveManifest man, Window owner)
         {
             var w = Dialog("Import saves", 600, owner);
-            var sp = new StackPanel { Margin = new Thickness(22, 16, 22, 18) };
-            sp.Children.Add(new TextBlock { Text = "Import saves from " + (man.Machine ?? "your old PC"), FontSize = 17, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 4) });
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
+            sp.Children.Add(new TextBlock { Text = "Import saves from " + (man.Machine ?? "your old PC"), FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
             sp.Children.Add(new TextBlock { Text = "The newest version of each ticked game is put back here, with its folders moved to this PC (your user folder, Documents, the Steam account). The saves already here are backed up first.", Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
             var lst = new StackPanel(); var boxes = new List<Tuple<CheckBox, MoveGame>>();
             foreach (var mg in man.Games.Where(x => x.Files.Count > 0).OrderBy(x => x.Name))
@@ -787,7 +787,7 @@ namespace HallowVault
             }
             sp.Children.Add(new ScrollViewer { Content = lst, MaxHeight = 380, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
-            var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), IsCancel = true };
+            var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 8, 0), IsCancel = true };
             var go = new Button { Content = "Restore all newest", Style = (Style)FindResource("Accent") };
             go.Click += (s, e) =>
             {
@@ -885,88 +885,110 @@ namespace HallowVault
         }
 
         // ================================================================ layout
+        // v1.17: the Hallow Hub look - a slim header (the brand, the one main action, a "..." menu for the rest, Settings), the games in calm
+        // cards, Settings as a page in place of the list, and a slim status bar at the bottom
         UIElement Build()
         {
-            var root = new Grid { Margin = new Thickness(22, 14, 22, 12) };
-            foreach (var h in new[] { GridLength.Auto, GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto }) root.RowDefinitions.Add(new RowDefinition { Height = h });
-            var head = new DockPanel { Margin = new Thickness(0, 0, 0, 14) };
+            var outer = new Grid();
+            foreach (var h in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto }) outer.RowDefinitions.Add(new RowDefinition { Height = h });
+            var headBar = new Border { BorderBrush = (Brush)FindResource("Line"), BorderThickness = new Thickness(0, 0, 0, 1) };
+            var head = new DockPanel { Height = 56, Margin = new Thickness(20, 0, 16, 0) };
             var title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            try { title.Children.Add(new Image { Source = AppIcon(), Width = 30, Height = 30, Margin = new Thickness(0, 0, 10, 0) }); } catch { }
-            title.Children.Add(new TextBlock { Text = "HALLOW", FontSize = 22, FontWeight = FontWeights.Bold, Foreground = Accent.Brush(), VerticalAlignment = VerticalAlignment.Center });
-            title.Children.Add(new TextBlock { Text = " VAULT", FontSize = 22, FontWeight = FontWeights.Light, VerticalAlignment = VerticalAlignment.Center });
+            try { title.Children.Add(new Image { Source = AppIcon(), Width = 26, Height = 26, Margin = new Thickness(0, 0, 10, 0) }); } catch { }
+            title.Children.Add(new TextBlock { Text = "HALLOW", FontSize = 18, FontWeight = FontWeights.SemiBold, Foreground = Accent.Brush(), VerticalAlignment = VerticalAlignment.Center });
+            title.Children.Add(new TextBlock { Text = " VAULT", FontSize = 17, FontWeight = FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center });
             DockPanel.SetDock(title, Dock.Left); head.Children.Add(title);
-            var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-            allBtn = new Button { Content = "Back up everything", Style = (Style)FindResource("Accent"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "Back up every game whose saves changed since its last backup" };
-            allBtn.Click += (s, e) => { foreach (var g in Backable()) Enqueue(g, "you asked"); };
-            updateBtn = new Button { Content = "Update", Style = (Style)FindResource("Accent"), Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };   // v1.8
+            var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+            updateBtn = new Button { Content = "Update", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };   // v1.8
             updateBtn.Click += (s, e) => InstallUpdate();
             if (pending != null) { updateBtn.Content = "Update to v" + pending.Version.ToString(2); updateBtn.Visibility = Visibility.Visible; }
             right.Children.Add(updateBtn);
-            var addGame = new Button { Content = "Add a game", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "Back up a game no launcher knows: give it a name and its save folders" };   // v1.12
+            var addGame = new Button { Content = "Add a game", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 6, 0), ToolTip = "Back up a game no launcher knows: give it a name and its save folders" };   // v1.12
             addGame.Click += (s, e) => BuildCustom(null, this).ShowDialog();
             right.Children.Add(addGame);
-            var famBtn = new Button { Content = "Family backup", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "Back up every Hallow app's settings and Hallow Keys' / Authenticator's encrypted backups to another drive, a USB drive or your NAS" };   // v1.16
-            famBtn.Click += (s, e) => ShowFamily();
-            right.Children.Add(famBtn);
+            allBtn = new Button { Content = "Back up everything", Style = (Style)FindResource("Accent"), Margin = new Thickness(0, 0, 10, 0), ToolTip = "Back up every game whose saves changed since its last backup" };
+            allBtn.Click += (s, e) => { foreach (var g in Backable()) Enqueue(g, "you asked"); };
             right.Children.Add(allBtn);
-            checkBtn = new Button { Content = "Check backups", Tag = "icon", Width = 36, Height = 34, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "Check every backup: each zip opens and every file in it matches (nothing is changed)" };   // v1.12
-            checkBtn.Click += (s, e) => RunCheck(null);
-            right.Children.Add(checkBtn);
-            var open = new Button { Content = "Open the vault", Tag = "icon", Width = 36, Height = 34, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "Open the folder with your backups" };
-            open.Click += (s, e) => { Directory.CreateDirectory(Root); Process.Start("explorer.exe", "\"" + Root + "\""); };
-            right.Children.Add(open);
-            var refresh = new Button { Content = "Refresh", Tag = "icon", Width = 36, Height = 34, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "Look again for games and save folders" };
-            refresh.Click += (s, e) => { Rescan(); Status("Looked again - " + games.Count(g => roots[g.Id].Count > 0) + " games with saves found."); };
-            right.Children.Add(refresh);
-            gearBtn = new ToggleButton { Content = "Settings", Tag = "icon", Width = 36, Height = 34, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), ToolTip = "Settings" };
+            // the rarer actions: one "..." menu (v1.16 family backup, v1.12 check, the vault folder, look again, v1.9 the log)
+            var more = new Button { Content = "More", Tag = "icon", Width = 36, Height = 34, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 4, 0), ToolTip = "More" };
+            var mm = new ContextMenu { PlacementTarget = more, Placement = PlacementMode.Bottom };
+            Action<string, string, string, Action> mItem = (text, icon, tip, act) =>
+            {
+                var mi = new MenuItem { Header = text, ToolTip = tip, Icon = Icons.Make(icon, 13, (Brush)FindResource("Muted")) }; mi.Click += (s, e) => act(); mm.Items.Add(mi);
+            };
+            mItem("Hallow family backup...", "vault", "Back up every Hallow app's settings and Hallow Keys' / Authenticator's encrypted backups to another drive, a USB drive or your NAS", ShowFamily);
+            mItem("Check backups", "heart-pulse", "Check every backup: each zip opens and every file in it matches (nothing is changed)", () => RunCheck(null));
+            mm.Items.Add(new Separator());
+            mItem("Open the vault folder", "folder-open", "Open the folder with your backups", () => { Directory.CreateDirectory(Root); Process.Start("explorer.exe", "\"" + Root + "\""); });
+            mItem("Look again for games", "arrows-rotate", "Look again for games and save folders", () => { Rescan(); Status("Looked again - " + games.Count(g => roots[g.Id].Count > 0) + " games with saves found."); });
+            mItem("Backup log...", "list", "What was backed up, skipped, refused or failed, and when", () => BuildLog(this).ShowDialog());
+            more.ContextMenu = mm; more.Click += (s, e) => { mm.IsOpen = true; };
+            right.Children.Add(more);
+            gearBtn = new ToggleButton { Content = "Settings", Tag = "icon", Width = 36, Height = 34, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Settings" };
             gearBtn.Checked += (s, e) => settingsPanel.Visibility = Visibility.Visible;
             gearBtn.Unchecked += (s, e) => settingsPanel.Visibility = Visibility.Collapsed;
             right.Children.Add(gearBtn);
             head.Children.Add(right);
-            Grid.SetRow(head, 0); root.Children.Add(head);
+            headBar.Child = head; Grid.SetRow(headBar, 0); outer.Children.Add(headBar);
 
-            var sumBox = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(14), Padding = new Thickness(18, 12, 18, 12), Margin = new Thickness(0, 0, 0, 14) };
-            var sumRow = new StackPanel { Orientation = Orientation.Horizontal };
-            var si = Icons.Make("shield-halved", 18, B("#6ED28C")); si.Margin = new Thickness(0, 0, 12, 0); si.VerticalAlignment = VerticalAlignment.Center; sumRow.Children.Add(si);
-            summary = new TextBlock { FontSize = 13, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
+            var root = new Grid { Margin = new Thickness(24, 16, 14, 0) };   // (the list's slim scroll bar sits in the right margin)
+            foreach (var h in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star) }) root.RowDefinitions.Add(new RowDefinition { Height = h });
+            var sumBox = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 0, 10, 4) };
+            var sumRow = new DockPanel();
+            var si = Icons.Make("shield-halved", 16, B("#6ED28C")); si.Margin = new Thickness(0, 0, 12, 0); si.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(si, Dock.Left); sumRow.Children.Add(si);
+            summary = new TextBlock { FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, LineHeight = 19 };
             sumRow.Children.Add(summary); sumBox.Child = sumRow;
-            Grid.SetRow(sumBox, 1); root.Children.Add(sumBox);
-
-            list = new StackPanel();
+            Grid.SetRow(sumBox, 0); root.Children.Add(sumBox);
+            list = new StackPanel { Margin = new Thickness(0, 0, 10, 16) };
             var sv = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-            Grid.SetRow(sv, 2); root.Children.Add(sv);
-            status = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, Margin = new Thickness(2, 10, 2, 0), TextTrimming = TextTrimming.CharacterEllipsis };
-            Grid.SetRow(status, 3); root.Children.Add(status);
-            var outer = new Grid(); outer.Children.Add(root);
-            settingsPanel = BuildSettings(); outer.Children.Add(settingsPanel);
+            Grid.SetRow(sv, 1); root.Children.Add(sv);
+            Grid.SetRow(root, 1); outer.Children.Add(root);
+            settingsPanel = BuildSettings(); Grid.SetRow(settingsPanel, 1); outer.Children.Add(settingsPanel);
+
+            var bar = new Border { Background = (Brush)FindResource("Panel"), Padding = new Thickness(20, 6, 20, 6) };
+            var barRow = new DockPanel();
+            var ver = new TextBlock { Text = "Hallow Vault " + Program.Version, Foreground = (Brush)FindResource("Muted"), FontSize = 11, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            DockPanel.SetDock(ver, Dock.Right); barRow.Children.Add(ver);
+            status = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, MinHeight = 16 };
+            barRow.Children.Add(status); bar.Child = barRow;
+            Grid.SetRow(bar, 2); outer.Children.Add(bar);
             return outer;
+        }
+        // v1.17: a small UPPERCASE section label (Hallow Hub's)
+        FrameworkElement Section(string text, string count = null, double top = 18)
+        {
+            var d = new DockPanel { Margin = new Thickness(2, top, 2, 8) };
+            if (count != null) { var c = new TextBlock { Text = count, FontSize = 11, Foreground = (Brush)FindResource("Muted") }; DockPanel.SetDock(c, Dock.Right); d.Children.Add(c); }
+            d.Children.Add(new TextBlock { Text = text.ToUpperInvariant(), FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap });
+            return d;
         }
 
         Border BuildSettings()
         {
-            var b = new Border { Background = B("#241E2E"), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14),
-                Padding = new Thickness(18, 14, 18, 16), Width = 430, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
-                Margin = new Thickness(0, 62, 22, 0), Visibility = Visibility.Collapsed, Effect = Look.Light ? new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 18, Opacity = 0.14, ShadowDepth = 3 } : new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 24, Opacity = 0.5, ShadowDepth = 4 } };   // v1.14: softer on light
-            var sp = new StackPanel();
-            var sh = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
-            var close = new Button { Content = "x", Tag = "icon", Style = (Style)FindResource("Btn"), Width = 30, Height = 28, Padding = new Thickness(0) };
+            // v1.17: a page in place of the games list (Hallow Hub's) - no floating panel or shadow - grouped under small section labels
+            var b = new Border { Background = (Brush)FindResource("Bg"), Visibility = Visibility.Collapsed };
+            var sp = new StackPanel { MaxWidth = 760, Margin = new Thickness(28, 18, 28, 24) };
+            var sh = new DockPanel { Margin = new Thickness(0, 0, 0, 0) };
+            var close = new Button { Content = "x", Tag = "icon", Style = (Style)FindResource("Ghost"), Width = 32, Height = 30, Padding = new Thickness(0), ToolTip = "Close Settings" };
             close.Click += (s, e) => gearBtn.IsChecked = false; DockPanel.SetDock(close, Dock.Right); sh.Children.Add(close);
-            var gi = Icons.Make("gear", 16, Accent.Brush()); gi.Margin = new Thickness(0, 0, 10, 0); DockPanel.SetDock(gi, Dock.Left); sh.Children.Add(gi);
-            sh.Children.Add(new TextBlock { Text = "Settings", FontWeight = FontWeights.Bold, FontSize = 16, VerticalAlignment = VerticalAlignment.Center });
+            sh.Children.Add(new TextBlock { Text = "Settings", FontWeight = FontWeights.SemiBold, FontSize = 22, VerticalAlignment = VerticalAlignment.Center });
             sp.Children.Add(sh);
-            sp.Children.Add(new TextBlock { Text = "Backups go to", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
+            Func<string, double, TextBlock> hint = (text, left) => { var t = new TextBlock { Text = text, Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(left, -2, 0, 8) }; sp.Children.Add(t); return t; };
+            sp.Children.Add(Section("Backups", null, 14));
             var where = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-            var pathText = new TextBlock { Text = Root, Foreground = (Brush)FindResource("Muted"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+            var pathText = new TextBlock { Text = Root, Foreground = (Brush)FindResource("Muted"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = Root };
             var change = new Button { Content = "Change...", Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0) };
             change.Click += (s, e) =>
             {
                 using (var d = new WF.FolderBrowserDialog { Description = "Where should Hallow Vault keep your backups? A second drive or your server (like Gloam) is safest.", SelectedPath = Root, ShowNewFolderButton = true })
-                    if (d.ShowDialog() == WF.DialogResult.OK) { S.VaultDir = d.SelectedPath; S.Save(); pathText.Text = Root; Rescan(); Status("Backups now go to " + Root + ". Old backups stay where they were."); }
+                    if (d.ShowDialog() == WF.DialogResult.OK) { S.VaultDir = d.SelectedPath; S.Save(); pathText.Text = Root; pathText.ToolTip = Root; Rescan(); Status("Backups now go to " + Root + ". Old backups stay where they were."); }
             };
-            DockPanel.SetDock(change, Dock.Right); where.Children.Add(change); where.Children.Add(pathText); sp.Children.Add(where);
-            sp.Children.Add(new TextBlock { Text = "A second drive or a network folder is safest - if this drive dies, your backups survive.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
+            DockPanel.SetDock(change, Dock.Right); where.Children.Add(change);
+            var wl = new TextBlock { Text = "Backups go to", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) }; DockPanel.SetDock(wl, Dock.Left); where.Children.Add(wl);
+            where.Children.Add(pathText); sp.Children.Add(where);
+            hint("A second drive or a network folder is safest - if this drive dies, your backups survive.", 0);
             var keep = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-            var keepBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 150 };
+            var keepBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 190 };
             foreach (var n in new[] { 5, 10, 20, 50 }) keepBox.Items.Add(new ComboBoxItem { Content = n + " per game", Tag = n });
             keepBox.SelectedItem = keepBox.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (int)i.Tag == S.Keep) ?? keepBox.Items[1];
             keepBox.SelectionChanged += (s, e) => { var it = keepBox.SelectedItem as ComboBoxItem; if (it != null) { S.Keep = (int)it.Tag; S.Save(); } };
@@ -977,7 +999,7 @@ namespace HallowVault
             Func<string, object[], string[], object, Action<object>, ComboBox> pickRow = (label, vals, names, cur, set) =>
             {
                 var dp = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-                var box = new ComboBox { Style = (Style)FindResource("Combo"), Width = 150 };
+                var box = new ComboBox { Style = (Style)FindResource("Combo"), Width = 190 };
                 for (int i = 0; i < vals.Length; i++) box.Items.Add(new ComboBoxItem { Content = names[i], Tag = vals[i] });
                 box.SelectedItem = box.Items.Cast<ComboBoxItem>().FirstOrDefault(i => Equals(i.Tag, cur)) ?? box.Items[0];
                 box.SelectionChanged += (s, e) => { var it = box.SelectedItem as ComboBoxItem; if (it != null) { set(it.Tag); S.Save(); } };
@@ -992,48 +1014,52 @@ namespace HallowVault
                 var c = new CheckBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on, Style = (Style)FindResource("Switch") };
                 c.Click += (s, e) => { set(c.IsChecked == true); S.Save(); }; sp.Children.Add(c); return c;
             };
-            BuildOffPc(sp);
-            // v1.16: the Hallow family backup
-            var famRow = new DockPanel { Margin = new Thickness(0, 2, 0, 2) };
-            var famOpen = new Button { Content = "Family backup...", Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0) };
-            famOpen.Click += (s, e) => ShowFamily();
-            DockPanel.SetDock(famOpen, Dock.Right); famRow.Children.Add(famOpen);
-            famRow.Children.Add(new TextBlock { Text = "Hallow family backup", FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
-            sp.Children.Add(famRow);
-            sp.Children.Add(new TextBlock { Text = F.Dests.Count == 0 ? "Not set up: every Hallow app's settings and Hallow Keys' / Authenticator's encrypted backups, to another drive, a USB drive or your NAS." : (F.On ? "On" : "Off") + " - " + F.Dests.Count + (F.Dests.Count == 1 ? " destination" : " destinations") + ", last new version " + FamilyAgo() + ".", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
             sw("Back up a game's saves when it closes", S.OnClose, v => S.OnClose = v);
             sw("Back up a game right before Steam updates it", S.BeforeUpdate, v => S.BeforeUpdate = v);
             sw("Back up everything once a day", S.Daily, v => S.Daily = v);
+            BuildOffPc(sp);
+            // v1.16: the Hallow family backup
+            sp.Children.Add(Section("Hallow family backup"));
+            var famRow = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+            var famOpen = new Button { Content = "Family backup...", Style = (Style)FindResource("Btn"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            famOpen.Click += (s, e) => ShowFamily();
+            DockPanel.SetDock(famOpen, Dock.Right); famRow.Children.Add(famOpen);
+            famRow.Children.Add(new TextBlock { Text = F.Dests.Count == 0 ? "Not set up: every Hallow app's settings and Hallow Keys' / Authenticator's encrypted backups, to another drive, a USB drive or your NAS." : (F.On ? "On" : "Off") + " - " + F.Dests.Count + (F.Dests.Count == 1 ? " destination" : " destinations") + ", last new version " + FamilyAgo() + ".", TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+            sp.Children.Add(famRow);
             // v1.12: check backups (read-only)
-            var chkRow = new DockPanel { Margin = new Thickness(0, 6, 0, 2) };
-            var chkNow = new Button { Content = "Check all now", Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Open every backup and check each file against its checksum - nothing is changed" };
+            sp.Children.Add(Section("Check backups"));
+            var chkRow = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
+            var chkNow = new Button { Content = "Check all now", Style = (Style)FindResource("Btn"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Open every backup and check each file against its checksum - nothing is changed" };
             chkNow.Click += (s, e) => RunCheck(null);
             DockPanel.SetDock(chkNow, Dock.Right); chkRow.Children.Add(chkNow);
-            chkRow.Children.Add(new TextBlock { Text = "Check backups", FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            checkState = new TextBlock { TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center }; chkRow.Children.Add(checkState); ShowCheckState();
             sp.Children.Add(chkRow);
-            checkState = new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 4) }; sp.Children.Add(checkState); ShowCheckState();
             sw("Check every backup once a week", S.WeeklyCheck, v => S.WeeklyCheck = v);
-            sp.Children.Add(new TextBlock { Text = "Every zip must open and every file in it must match its checksum and Vault's list. Only reads - a check never changes or deletes a backup. You're told if something's wrong.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(46, -2, 0, 8) });
+            hint("Every zip must open and every file in it must match its checksum and Vault's list. Only reads - a check never changes or deletes a backup. You're told if something's wrong.", 52);
+            sp.Children.Add(Section("App"));
             sw("Keep running in the tray when I close the window", S.TrayOnClose, v => S.TrayOnClose = v);
             sw("Start with Windows (in the tray)", StartsWithWindows(), v => SetStartWithWindows(v));
             sw("Use the Hallow icon (Hallow Hub's tray menu, instead of a Vault icon)", S.UseHallowIcon, v => { S.UseHallowIcon = v; CheckTrayHost(); });
             sw("Use the Hallow accent colour (picked in Hallow Toolkit)", S.UseHallowAccent, v => { S.UseHallowAccent = v; Dispatcher.BeginInvoke(new Action(ApplyAccent)); });
             // v1.14: light / dark - Follow Hallow (Hallow Toolkit's Light / Dark / Same as Windows) or Vault's own choice
-            pickRow("Look", new object[] { "hallow", "light", "dark" }, new[] { "Follow Hallow", "Light", "Dark" }, S.LookSetting(), v => { S.Look = (string)v; Dispatcher.BeginInvoke(new Action(ApplyAccent)); });
+            var lookBox = pickRow("Look", new object[] { "hallow", "light", "dark" }, new[] { "Follow Hallow", "Light", "Dark" }, S.LookSetting(), v => { S.Look = (string)v; Dispatcher.BeginInvoke(new Action(ApplyAccent)); });
+            ((FrameworkElement)lookBox.Parent).Margin = new Thickness(0, 6, 0, 8);
             // v1.11: the online save database
+            sp.Children.Add(Section("Save database"));
             sw("Online save database (where 19,000+ games keep their saves)", S.UseManifest, v => { S.UseManifest = v; if (v && !Manifest.Loaded) CheckManifest(true); else Rescan(); ShowManifestState(); });
-            sp.Children.Add(new TextBlock { Text = "Ludusavi's save database, built from PCGamingWiki. Vault downloads it from GitHub and checks once a week for a newer one - nothing about your PC is sent. Vault's own detection still adds anything it misses.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(46, -2, 0, 4) });
-            manState = new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(46, 0, 0, 6) }; sp.Children.Add(manState); ShowManifestState();
+            hint("Ludusavi's save database, built from PCGamingWiki. Vault downloads it from GitHub and checks once a week for a newer one - nothing about your PC is sent. Vault's own detection still adds anything it misses.", 52).Margin = new Thickness(52, -2, 0, 4);
+            manState = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(52, 0, 0, 6) }; sp.Children.Add(manState); ShowManifestState();
             sw("Also back up settings files the database lists (not only saves)", S.ManifestConfig, v => { S.ManifestConfig = v; Saves.ManifestConfig = v; Rescan(); });
+            sp.Children.Add(Section("About"));
             sp.Children.Add(new TextBlock { Text = "Backups are ordinary .zip files you can open anywhere. Logs, caches and crash dumps are left out, and so are secrets like app keys.\n\nSave database: Ludusavi's manifest by Matthew T. Kennerly (MIT, github.com/mtkennerly/ludusavi-manifest), compiled from PCGamingWiki (CC BY-NC-SA 3.0, pcgamingwiki.com).",
-                Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) });
-                        var verRow = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
+                Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 0) });
+            var verRow = new DockPanel { Margin = new Thickness(0, 12, 0, 0) };
             var chk = new Button { Content = "Check for updates", Style = (Style)FindResource("Btn") }; chk.Click += (s, e) => CheckForUpdate(true);
             DockPanel.SetDock(chk, Dock.Right); verRow.Children.Add(chk);
             var logBtn = new Button { Content = "Backup log", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "What was backed up, skipped, refused or failed, and when" };   // v1.9
             logBtn.Click += (s, e) => BuildLog(this).ShowDialog();
             DockPanel.SetDock(logBtn, Dock.Right); verRow.Children.Add(logBtn);
-            verRow.Children.Add(new TextBlock { Text = "Hallow Vault " + Program.Version + "  -  icons: Font Awesome Free (CC BY 4.0)", Foreground = (Brush)FindResource("Muted"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center });
+            verRow.Children.Add(new TextBlock { Text = "Hallow Vault " + Program.Version + "  -  icons: Font Awesome Free (CC BY 4.0)", Foreground = (Brush)FindResource("Muted"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
             sp.Children.Add(verRow);
             b.Child = new ScrollViewer { Content = sp, VerticalScrollBarVisibility = ScrollBarVisibility.Auto }; return b;
         }
@@ -1041,10 +1067,10 @@ namespace HallowVault
         // v1.3: second copy folder and size limits
         void BuildOffPc(StackPanel sp)
         {
-            sp.Children.Add(new TextBlock { Text = "Second copy", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 4, 0, 4) });
+            sp.Children.Add(Section("Second copy"));
             var row = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
             var path = new TextBlock { Foreground = (Brush)FindResource("Muted"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-            var off = new Button { Content = "Turn off", Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Stop making a second copy (copies already made stay)" };
+            var off = new Button { Content = "Turn off", Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Stop making a second copy (copies already made stay)" };
             var pick = new Button { Content = "Pick...", Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0) };
             Action show = () => { path.Text = string.IsNullOrEmpty(S.CopyDir) ? "Off" : S.CopyDir; off.Visibility = string.IsNullOrEmpty(S.CopyDir) ? Visibility.Collapsed : Visibility.Visible; ShowCopyState(); ShowVerifyState(); };
             pick.Click += (s, e) =>
@@ -1059,7 +1085,9 @@ namespace HallowVault
                 }
             };
             off.Click += (s, e) => { S.CopyDir = ""; S.Save(); show(); Status("No second copy from now on. Copies already made stay where they are."); };
-            DockPanel.SetDock(off, Dock.Right); row.Children.Add(off); DockPanel.SetDock(pick, Dock.Right); row.Children.Add(pick); row.Children.Add(path); sp.Children.Add(row);
+            DockPanel.SetDock(off, Dock.Right); row.Children.Add(off); DockPanel.SetDock(pick, Dock.Right); row.Children.Add(pick);
+            var cl = new TextBlock { Text = "Copy to", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 12, 0) }; DockPanel.SetDock(cl, Dock.Left); row.Children.Add(cl);   // v1.17
+            row.Children.Add(path); sp.Children.Add(row);
             // v1.13: or type one - a NAS share (\\NAS\share\Backups) the folder picker can't always browse to
             var typed = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
             var typedBox = new TextBox { Style = (Style)FindResource("Field"), ToolTip = "A full path: D:\\Backups, or a network share like \\\\NAS\\share\\Hallow Vault" };
@@ -1096,11 +1124,11 @@ namespace HallowVault
             copyText = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
             DockPanel.SetDock(copyShow, Dock.Right); copyLine.Children.Add(copyShow); copyLine.Children.Add(copyText); sp.Children.Add(copyLine);
             ShowCopyState();
-            sp.Children.Add(new TextBlock { Text = "A NAS or network share, a OneDrive, Google Drive or Dropbox folder, or a USB drive. Every backup is copied there too and read back to check it matches (SHA-256) before it counts.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
+            sp.Children.Add(new TextBlock { Text = "A NAS or network share, a OneDrive, Google Drive or Dropbox folder, or a USB drive. Every backup is copied there too and read back to check it matches (SHA-256) before it counts.", Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 8) });
             Func<string, int[], Func<int>, Action<int>, string, DockPanel> limit = (label, opts, get, set, unit) =>
             {
                 var dp = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-                var box = new ComboBox { Style = (Style)FindResource("Combo"), Width = 150 };
+                var box = new ComboBox { Style = (Style)FindResource("Combo"), Width = 190 };
                 foreach (var mb in opts) box.Items.Add(new ComboBoxItem { Content = mb == 0 ? "No limit" : VaultSettings.Size(mb * (1L << 20)) + unit, Tag = mb });
                 box.SelectedItem = box.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (int)i.Tag == get()) ?? box.Items[0];
                 box.SelectionChanged += (s, e) => { var it = box.SelectedItem as ComboBoxItem; if (it != null) { set((int)it.Tag); S.Save(); if ((int)it.Tag > 0) Status("Size limit set - from the next backup, the oldest versions go first (never a game's newest)."); } };
@@ -1108,17 +1136,18 @@ namespace HallowVault
                 dp.Children.Add(new TextBlock { Text = label, VerticalAlignment = VerticalAlignment.Center });
                 sp.Children.Add(dp); return dp;
             };
+            sp.Children.Add(Section("Size limits"));
             limit("Size limit per game", new[] { 0, 100, 250, 500, 1024, 2048, 5120 }, () => S.MaxGameMB, v => S.MaxGameMB = v, "");
             limit("Size limit for the whole vault", new[] { 0, 1024, 5120, 10240, 25600, 51200, 102400 }, () => S.MaxTotalMB, v => S.MaxTotalMB = v, "");
             // v1.7: move to a new PC
-            var mv = new DockPanel { Margin = new Thickness(0, 4, 0, 4) };
-            var imp = new Button { Content = "Import...", Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Put back the saves you exported on your old PC" };
-            var exp = new Button { Content = "Export...", Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Every game's newest version (and pinned ones) in one folder, for a new PC" };
+            sp.Children.Add(Section("Move to a new PC"));
+            var mv = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+            var imp = new Button { Content = "Import...", Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Put back the saves you exported on your old PC" };
+            var exp = new Button { Content = "Export...", Style = (Style)FindResource("Btn"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Every game's newest version (and pinned ones) in one folder, for a new PC" };
             exp.Click += (s, e) => ExportForNewPc(); imp.Click += (s, e) => ImportFromOldPc();
             DockPanel.SetDock(imp, Dock.Right); mv.Children.Add(imp); DockPanel.SetDock(exp, Dock.Right); mv.Children.Add(exp);
-            mv.Children.Add(new TextBlock { Text = "Move to a new PC", FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            mv.Children.Add(new TextBlock { Text = "Export puts every game's newest version (and pinned ones) in one folder - a USB stick works. Import on the new PC puts them back, each after a safety backup.", TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
             sp.Children.Add(mv);
-            sp.Children.Add(new TextBlock { Text = "Export puts every game's newest version (and pinned ones) in one folder - a USB stick works. Import on the new PC puts them back, each after a safety backup.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
         }
         // ---- v1.10: second copy status (checked on start, every 10 minutes and after backups; catches up by itself)
         DockPanel copyLine; TextBlock copyText; Button copyShow; Backups.CopyInfo copyState; bool copyChecking; DispatcherTimer copyWatch;
@@ -1215,8 +1244,9 @@ namespace HallowVault
 
         void Rescan()
         {
-            steamUser = Saves.SteamUserDir();
-            games = Library.Scan(new List<Game>());
+            if (Snap.On && Link.TestDir != null)   // v1.17: test snaps see only the made-up games in the test folder - no launchers, no real save folders
+            { Saves.Home = System.IO.Path.Combine(Link.TestDir, "profile"); steamUser = null; games = new List<Game>(); }
+            else { steamUser = Saves.SteamUserDir(); games = Library.Scan(new List<Game>()); }
             games.Add(Hallow());
             games.AddRange(S.Custom.Select(c => c.ToGame()));   // v1.12: games you added
             roots.Clear(); history.Clear(); steamCloud.Clear();
@@ -1243,12 +1273,14 @@ namespace HallowVault
         {
             list.Children.Clear();
             var ordered = games.OrderByDescending(g => roots[g.Id].Count > 0 && !S.Off.Contains(g.Id)).ThenBy(g => g.Source == "hallow").ThenBy(g => g.Name).ToList();
-            bool shownNone = false;
+            bool shownNone = false; var withSaves = ordered.Count(g => roots[g.Id].Count > 0);
+            list.Children.Add(Section("Games", withSaves + " with saves", 12));   // v1.17
             foreach (var g in ordered)
             {
-                if (roots[g.Id].Count == 0 && !shownNone) { shownNone = true; list.Children.Add(Label("NO SAVE FOLDER FOUND - THESE PROBABLY SAVE IN THE CLOUD (ADD ONE IF YOU KNOW WHERE)")); }
+                if (roots[g.Id].Count == 0 && !shownNone) { shownNone = true; list.Children.Add(Label("No save folder found - these probably save in the cloud (add one if you know where)")); }
                 list.Children.Add(Row(g));
             }
+            if (Snap.On) { var first = list.Children.OfType<Border>().FirstOrDefault(x => x.Tag is Action<bool>); if (first != null) ((Action<bool>)first.Tag)(true); }   // --snap: one row as if the mouse is over it (its quiet buttons show)
             var all = history.Values.SelectMany(x => x).ToList();
             var last = all.Count == 0 ? (DateTime?)null : all.Max(x => x.When);
             summary.Text = "Backing up " + Backable().Count() + " games to " + Root + "   ·   " + all.Count + " backups, " + VaultSettings.Size(all.Sum(x => x.Bytes)) + "   ·   last one " + VaultSettings.Ago(last) +
@@ -1257,7 +1289,7 @@ namespace HallowVault
         }
         FrameworkElement Label(string t)
         {
-            return new TextBlock { Text = t, FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = T("#A98BE0"), Margin = new Thickness(2, 14, 0, 8) };
+            return Section(t, null, 18);   // v1.17: a quiet section label, not lilac
         }
 
         static readonly Dictionary<string, ImageSource> imgCache = new Dictionary<string, ImageSource>();
@@ -1269,39 +1301,46 @@ namespace HallowVault
             imgCache[path] = s; return s;
         }
 
+        // v1.17: a calm card - art, name, a muted line, when; Back up and Restore as quiet buttons, the small icon buttons show on hover
         Border Row(Game g)
         {
             var rs = roots[g.Id]; var hs = history[g.Id]; var off = S.Off.Contains(g.Id);
             var cm = new ContextMenu(); var mi = new MenuItem { Header = "Files to back up (include / leave out)..." }; mi.Click += (s, e) => BuildFilters(g, this).ShowDialog(); cm.Items.Add(mi);   // v1.9
             List<string> fi0, fe0; S.Include.TryGetValue(g.Id, out fi0); S.Exclude.TryGetValue(g.Id, out fe0);
-            var row = new Border { ContextMenu = cm, ToolTip = fi0 != null || fe0 != null ? "Your file rules apply (right-click to change)" : null, Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(8, 8, 12, 8), Margin = new Thickness(0, 0, 0, 8), Opacity = rs.Count == 0 || off ? 0.6 : 1 };
+            var panel = (Brush)FindResource("Panel"); var panelHi = (Brush)FindResource("PanelHi");
+            var row = new Border { ContextMenu = cm, ToolTip = fi0 != null || fe0 != null ? "Your file rules apply (right-click to change)" : null, Background = panel, CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 10, 10, 10), Margin = new Thickness(0, 0, 0, 8), MinHeight = 72 };
+            var dim = rs.Count == 0 || off ? 0.6 : 1;   // (only the art and the names dim, so the buttons stay readable)
             var dp = new DockPanel();
             var art = Img(g.Header);
-            var thumb = new Border { Width = 116, Height = 54, CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center,
-                Background = art != null ? (Brush)new ImageBrush(art) { Stretch = Stretch.UniformToFill } : B("#2E2639") };
-            if (art == null) thumb.Child = Icons.Make(g.Source == "hallow" ? "shield-halved" : "gamepad", 20, B("#8F88A0"));
+            var thumb = new Border { Width = 104, Height = 50, CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center, Opacity = dim,
+                Background = art != null ? (Brush)new ImageBrush(art) { Stretch = Stretch.UniformToFill } : (Brush)FindResource("Bg") };
+            if (art == null) thumb.Child = Icons.Make(g.Source == "hallow" ? "shield-halved" : "gamepad", 18, B("#8F88A0"));
             DockPanel.SetDock(thumb, Dock.Left); dp.Children.Add(thumb);
-            var btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            var btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, MinWidth = 286 };   // (the same width in every row, so the columns line up)
+            var quiet = new List<UIElement>();   // shown on hover (and while a button in the row has the keyboard focus)
+            Func<string, string, Button> iconBtn = (label, tip) => { var x = new Button { Content = label, Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), Margin = new Thickness(2, 0, 0, 0), ToolTip = tip }; quiet.Add(x); return x; };
             if (rs.Count > 0)
             {
-                var bk = new Button { Content = "Back up", Style = (Style)FindResource("Btn"), Margin = new Thickness(6, 0, 0, 0), IsEnabled = !off };
+                var bk = new Button { Content = "Back up", Style = (Style)FindResource("Ghost"), Margin = new Thickness(4, 0, 0, 0), IsEnabled = !off };
                 bk.Click += (s, e) => Enqueue(g, "you asked", true);
-                var rst = new Button { Content = "Restore", Style = (Style)FindResource(S.Alarms.ContainsKey(g.Id) ? "Accent" : "Btn"), Margin = new Thickness(6, 0, 0, 0), IsEnabled = hs.Count > 0, ToolTip = hs.Count > 0 ? "Put an older version back" : "No backups yet" };
+                var rst = new Button { Content = "Restore", Style = (Style)FindResource(S.Alarms.ContainsKey(g.Id) ? "Accent" : "Ghost"), Margin = new Thickness(4, 0, 0, 0), IsEnabled = hs.Count > 0, ToolTip = hs.Count > 0 ? "Put an older version back" : "No backups yet" };
                 rst.Click += (s, e) => RestoreWindow(g);
-                var op = new Button { Content = "Open folder", Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Open the save folder" };
+                var op = iconBtn("Open folder", "Open the save folder");
                 op.Click += (s, e) => { var p = rs[0].Path; Process.Start("explorer.exe", File.Exists(p) ? "/select,\"" + p + "\"" : "\"" + p + "\""); };
                 btns.Children.Add(bk); btns.Children.Add(rst); btns.Children.Add(op);
             }
             var cg = CustomOf(g);
             if (cg != null)   // v1.12: a game you added - edit its name, folders and .exe (or remove it)
             {
-                var ed = new Button { Content = "Edit game", Tag = rs.Count > 0 ? "icon" : null, Width = rs.Count > 0 ? 32 : double.NaN, Height = 30, Padding = rs.Count > 0 ? new Thickness(0) : new Thickness(12, 5, 12, 5), Style = (Style)FindResource("Btn"), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Change this game's name, save folders or program - or remove it (its backups stay)" };
+                var ed = rs.Count > 0 ? iconBtn("Edit game", "Change this game's name, save folders or program - or remove it (its backups stay)")
+                    : new Button { Content = "Edit game", Style = (Style)FindResource("Ghost"), Margin = new Thickness(4, 0, 0, 0), ToolTip = "Change this game's name, save folders or program - or remove it (its backups stay)" };
                 ed.Click += (s, e) => BuildCustom(cg, this).ShowDialog();
                 btns.Children.Add(ed);
             }
             else
             {
-                var addF = new Button { Content = "Add folder", Tag = rs.Count > 0 ? "icon" : null, Width = rs.Count > 0 ? 32 : double.NaN, Height = 30, Padding = rs.Count > 0 ? new Thickness(0) : new Thickness(12, 5, 12, 5), Style = (Style)FindResource("Btn"), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Add a folder to back up for this game" };
+                var addF = rs.Count > 0 ? iconBtn("Add folder", "Add a folder to back up for this game")
+                    : new Button { Content = "Add folder", Style = (Style)FindResource("Ghost"), Margin = new Thickness(4, 0, 0, 0), ToolTip = "Add a folder to back up for this game" };
                 addF.Click += (s, e) => AddFolder(g);
                 btns.Children.Add(addF);
             }
@@ -1309,41 +1348,48 @@ namespace HallowVault
             if (cg != null) { var me = new MenuItem { Header = "Edit game..." }; me.Click += (s, e) => BuildCustom(cg, this).ShowDialog(); cm.Items.Add(me); }
             if (rs.Count > 0 && g.Source != "hallow")
             {
-                var tg = new Button { Content = off ? "Turn on" : "Turn off", Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(6, 0, 0, 0), ToolTip = off ? "Back this game up again" : "Stop backing this game up" };
+                var tg = iconBtn(off ? "Turn on" : "Turn off", off ? "Back this game up again" : "Stop backing this game up");
                 tg.Click += (s, e) => { if (off) S.Off.Remove(g.Id); else S.Off.Add(g.Id); S.Save(); Fill(); };
                 btns.Children.Add(tg);
             }
             DockPanel.SetDock(btns, Dock.Right); dp.Children.Add(btns);
             var last = hs.Count == 0 ? (DateTime?)null : hs[0].When;
             var pinned = hs.Count(x => x.Pinned); string alarm; S.Alarms.TryGetValue(g.Id, out alarm);
-            var when = new TextBlock { Width = 150, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right, Margin = new Thickness(0, 0, 8, 0),
+            var when = new TextBlock { Width = 140, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right, Margin = new Thickness(8, 0, 10, 0), FontSize = 12, TextTrimming = TextTrimming.CharacterEllipsis,
                 Text = alarm != null ? "saves look damaged" : rs.Count == 0 ? "" : off ? "turned off" : hs.Count == 0 ? "not backed up yet" : "backed up " + VaultSettings.Ago(last),
                 Foreground = alarm != null ? T("#F07070") : hs.Count == 0 && rs.Count > 0 && !off ? T("#F0BE5A") : (Brush)FindResource("Muted"), FontWeight = alarm != null ? FontWeights.SemiBold : FontWeights.Normal,
                 ToolTip = alarm != null ? AlarmText(g, alarm) : hs.Count == 0 ? null : hs.Count + (hs.Count == 1 ? " backup" : " backups") + (pinned > 0 ? " (" + pinned + " pinned)" : "") + ", " + VaultSettings.Size(hs.Sum(x => x.Bytes)) };
             if (alarm != null && rs.Count == 0)   // the folder is gone: still offer Restore
             {
-                var rst2 = new Button { Content = "Restore", Style = (Style)FindResource("Accent"), Margin = new Thickness(6, 0, 0, 0) }; rst2.Click += (s, e) => RestoreWindow(g); btns.Children.Insert(0, rst2);
+                var rst2 = new Button { Content = "Restore", Style = (Style)FindResource("Accent"), Margin = new Thickness(4, 0, 0, 0) }; rst2.Click += (s, e) => RestoreWindow(g); btns.Children.Insert(0, rst2);
             }
             DockPanel.SetDock(when, Dock.Right); dp.Children.Add(when);
-            var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+            var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Opacity = dim };
             var nameRow = new StackPanel { Orientation = Orientation.Horizontal };
-            nameRow.Children.Add(new TextBlock { Text = g.Name, FontSize = 14, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
-            if (cg != null) nameRow.Children.Add(new TextBlock { Text = "added by you", FontSize = 10.5, Foreground = (Brush)FindResource("Muted"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 1, 0, 0) });
+            nameRow.Children.Add(new TextBlock { Text = g.Name, FontSize = 13.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+            if (cg != null) nameRow.Children.Add(new TextBlock { Text = "added by you", FontSize = 11, Foreground = (Brush)FindResource("Muted"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 1, 0, 0) });
             if (steamCloud.Contains(g.Id))   // v1.13: Steam Cloud syncs it too
             {
                 var sc = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(9, 1, 0, 0), VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent,
                     ToolTip = "Steam Cloud also syncs this game's saves. Vault keeps its own versions as well: Steam Cloud keeps only the latest one, and it syncs a broken save just like a good one." };
                 var ci = Icons.Make("steam", 11, (Brush)FindResource("Muted")); ci.VerticalAlignment = VerticalAlignment.Center; sc.Children.Add(ci);
-                sc.Children.Add(new TextBlock { Text = "Steam Cloud", FontSize = 10.5, Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+                sc.Children.Add(new TextBlock { Text = "Steam Cloud", FontSize = 11, Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(4, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
                 nameRow.Children.Add(sc);
             }
             var dot = CheckDot(Backups.GameDir(Root, g)); if (dot != null) nameRow.Children.Add(dot);   // v1.12: the last backup check
             names.Children.Add(nameRow);
             var where = rs.Count == 0 ? "No save folder found" : string.Join("   ·   ", rs.Select(r => r.Kind + " (" + VaultSettings.Size(r.Bytes) + ")"));
-            names.Children.Add(new TextBlock { Text = where, Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis,
+            names.Children.Add(new TextBlock { Text = where, Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 2, 0, 0),
                 ToolTip = rs.Count == 0 ? null : string.Join("\n", rs.Select(r => r.Path + "  (" + r.Files + " files)")) });
             dp.Children.Add(names);
             row.Child = dp;
+            // hover: a slightly lighter card, and the quiet icon buttons appear (they keep their space, so nothing moves)
+            bool forced = false;
+            Action show = () => { var on = forced || row.IsMouseOver || row.IsKeyboardFocusWithin || (cm.IsOpen); row.Background = on ? panelHi : panel; foreach (var q in quiet) q.Visibility = on ? Visibility.Visible : Visibility.Hidden; };
+            row.MouseEnter += (s, e) => show(); row.MouseLeave += (s, e) => show();
+            row.IsKeyboardFocusWithinChanged += (s, e) => show(); cm.Closed += (s, e) => show();
+            row.Tag = new Action<bool>(v => { forced = v; show(); });
+            show();
             return row;
         }
 
@@ -1463,6 +1509,34 @@ namespace HallowVault
             Look.Follow(w);
             return w;
         }
+        // v1.17: a restore asks in Vault's own look (it was a plain Windows message box): the question, what happens, and - always - that your
+        // current saves are backed up first. Esc or Cancel says no; nothing is restored unless you press the button.
+        bool Confirm(Window owner, string title, string question, string detail, string yes)
+        {
+            Button go; var w = BuildConfirm(owner, title, question, detail, yes, out go); var ok = false;
+            go.Click += (s, e) => { ok = true; w.Close(); };
+            w.ShowDialog(); return ok;
+        }
+        Window BuildConfirm(Window owner, string title, string question, string detail, string yes, out Button go)
+        {
+            var w = Dialog(title, 480, owner);
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
+            var head = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+            var ic = Icons.Make("clock-rotate-left", 18, Accent.Brush()); ic.Margin = new Thickness(0, 2, 12, 0); ic.VerticalAlignment = VerticalAlignment.Top; DockPanel.SetDock(ic, Dock.Left); head.Children.Add(ic);
+            head.Children.Add(new TextBlock { Text = question, FontSize = 16, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+            sp.Children.Add(head);
+            if (!string.IsNullOrEmpty(detail)) sp.Children.Add(new TextBlock { Text = detail, Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(30, 0, 0, 10) });
+            var safe = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 9, 12, 9), Margin = new Thickness(30, 2, 0, 0) };
+            var sr = new DockPanel(); var si = Icons.Make("shield-halved", 14, B("#6ED28C")); si.Margin = new Thickness(0, 0, 10, 0); si.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(si, Dock.Left); sr.Children.Add(si);
+            sr.Children.Add(new TextBlock { Text = "Your current saves are backed up first, so you can always come back to them.", TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+            safe.Child = sr; sp.Children.Add(safe);
+            var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 18, 0, 0) };
+            var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 8, 0), IsCancel = true };
+            var ok = new Button { Content = yes, Style = (Style)FindResource("Accent"), MinWidth = 96 }; go = ok;
+            row.Children.Add(cancel); row.Children.Add(ok); sp.Children.Add(row);
+            w.Content = sp; w.Loaded += (s, e) => cancel.Focus();
+            return w;
+        }
         // v1.13: the safety backup before any restore (whole version or one file) - the saves as they are now, always, even if nothing changed.
         // Throws if it can't be made, so the restore doesn't happen.
         BackupInfo SafetyBackup(Game g, string reason)
@@ -1476,18 +1550,18 @@ namespace HallowVault
         {
             var hs = Backups.List(Root, g);
             var w = Dialog("Restore " + g.Name, 600, this);
-            var sp = new StackPanel { Margin = new Thickness(22, 16, 22, 18) };
-            sp.Children.Add(new TextBlock { Text = "Restore " + g.Name, FontSize = 17, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 4) });
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
+            sp.Children.Add(new TextBlock { Text = "Restore " + g.Name, FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
             sp.Children.Add(new TextBlock { Text = "Pick a version. Your current saves are backed up first, so you can always come back. Preview shows what would change, and can put back just one file.", Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
             var lst = new StackPanel();
             foreach (var b in hs)
             {
-                var bb = b; var r = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+                var bb = b; var r = new DockPanel();
                 var go = new Button { Content = "Restore this", Style = (Style)FindResource("Btn") };
                 go.Click += (s, e) =>
                 {
                     if (Running(g)) { MessageBox.Show(w, "Close " + g.Name + " first - a running game would overwrite the restored files.", "Restore", MessageBoxButton.OK, MessageBoxImage.Information); return; }
-                    if (MessageBox.Show(w, "Put back " + g.Name + "'s saves from " + bb.When.ToString("dddd d MMM, HH:mm") + "?\n\nYour current saves are backed up first.", "Restore", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                    if (!Confirm(w, "Restore", "Put back " + Poss(g.Name) + " saves from " + bb.When.ToString("dddd d MMM, HH:mm") + "?", "The files in this version replace the ones there now. Files made since stay - a restore never deletes.", "Restore")) return;   // v1.17: in Vault's own look
                     try
                     {
                         SafetyBackup(g, "before restoring");   // safety copy (not pruned right away); if it fails, nothing is restored
@@ -1500,7 +1574,7 @@ namespace HallowVault
                     catch (Exception ex) { MessageBox.Show(w, "Couldn't restore: " + ex.Message, "Restore"); }
                 };
                 DockPanel.SetDock(go, Dock.Right); r.Children.Add(go);
-                var cmp = new Button { Content = "Preview", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 6, 0), ToolTip = "See what restoring this would change - files added, removed or changed since, with sizes and times - and put back just one file if you like" };
+                var cmp = new Button { Content = "Preview", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 6, 0), ToolTip = "See what restoring this would change - files added, removed or changed since, with sizes and times - and put back just one file if you like" };
                 cmp.Click += (s, e) => BuildCompare(g, hs, bb, w).ShowDialog();
                 DockPanel.SetDock(cmp, Dock.Right); r.Children.Add(cmp);
                 var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -1509,7 +1583,7 @@ namespace HallowVault
                 var pinMark = Icons.Make("thumbtack", 12, Accent.Brush()); pinMark.Margin = new Thickness(0, 0, 6, 0); pinMark.VerticalAlignment = VerticalAlignment.Center; pinMark.Visibility = bb.Pinned ? Visibility.Visible : Visibility.Collapsed;
                 pinRow.Children.Add(pinMark); pinRow.Children.Add(new TextBlock { Text = bb.When.ToString("dddd d MMM yyyy, HH:mm"), FontWeight = FontWeights.SemiBold });
                 t.Children.Add(pinRow);
-                var pin = new Button { Content = bb.Pinned ? "Unpin" : "Pin", Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 6, 0), ToolTip = bb.Pinned ? "Unpin - this version can be pruned again" : "Pin - this version is never pruned (before a big boss, a finished run)" };
+                var pin = new Button { Content = bb.Pinned ? "Unpin" : "Pin", Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 6, 0), ToolTip = bb.Pinned ? "Unpin - this version can be pruned again" : "Pin - this version is never pruned (before a big boss, a finished run)" };
                 pin.Click += (s, e) =>
                 {
                     try { Backups.SetPin(bb.File, !bb.Pinned); bb.Pinned = !bb.Pinned; } catch (Exception ex) { Status("Couldn't pin that: " + ex.Message); return; }
@@ -1521,10 +1595,14 @@ namespace HallowVault
                 t.Children.Add(new TextBlock { Text = VaultSettings.Ago(bb.When) + "   ·   " + VaultSettings.Size(bb.Bytes) + "   ·   " + (bb.Reason ?? ""), Foreground = (Brush)FindResource("Muted"), FontSize = 11.5 });
                 ZipCheck zc; if (zipChecks.TryGetValue(bb.File, out zc) && zc.Level > 0)   // v1.12: what the last check found
                     t.Children.Add(new TextBlock { Text = "Check: " + Checker.Words[zc.Level] + " - " + zc.Note, Foreground = T(Checker.Colors[zc.Level]), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, MaxWidth = 330 });
-                r.Children.Add(t); lst.Children.Add(r);
+                r.Children.Add(t);
+                var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8, 8, 8), Margin = new Thickness(0, 0, 0, 6), Child = r };   // v1.17: calm cards, lighter on hover
+                card.MouseEnter += (s, e) => card.Background = (Brush)FindResource("PanelHi"); card.MouseLeave += (s, e) => card.Background = (Brush)FindResource("Panel");
+                lst.Children.Add(card);
             }
             sp.Children.Add(new ScrollViewer { Content = lst, MaxHeight = 420, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-            var close = new Button { Content = "Cancel", Style = (Style)FindResource("Btn"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0), IsCancel = true };
+            if (hs.Count == 0) sp.Children.Add(new TextBlock { Text = "No backups of " + g.Name + " yet.", Foreground = (Brush)FindResource("Muted") });
+            var close = new Button { Content = "Cancel", Style = (Style)FindResource("Ghost"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 10, 0, 0), IsCancel = true };
             sp.Children.Add(close); w.Content = sp; return w;
         }
 
@@ -1532,8 +1610,8 @@ namespace HallowVault
         Window BuildCompare(Game g, List<BackupInfo> hs, BackupInfo pick, Window owner)
         {
             var w = Dialog("Preview - " + g.Name, 820, owner);
-            var sp = new StackPanel { Margin = new Thickness(22, 16, 22, 18) };
-            sp.Children.Add(new TextBlock { Text = "Preview " + g.Name + " versions", FontSize = 17, FontWeight = FontWeights.Bold, Margin = new Thickness(0, 0, 0, 4) });
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
+            sp.Children.Add(new TextBlock { Text = "Preview " + g.Name + " versions", FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
             sp.Children.Add(new TextBlock { Text = "Files added, removed, bigger, smaller or saved again since, with their sizes and times. Nothing changes here unless you press Restore file - and your saves are backed up first.", Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
             var pickRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 10) };
             var from = new ComboBox { Style = (Style)FindResource("Combo"), Width = 260 }; var to = new ComboBox { Style = (Style)FindResource("Combo"), Width = 260 };
@@ -1592,7 +1670,7 @@ namespace HallowVault
                         one.Click += (s2, e2) =>
                         {
                             if (Running(g)) { MessageBox.Show(w, "Close " + g.Name + " first - a running game would overwrite the restored file.", "Restore file", MessageBoxButton.OK, MessageBoxImage.Information); return; }
-                            if (MessageBox.Show(w, "Put back " + System.IO.Path.GetFileName(cc.Path) + " from " + src.When.ToString("dddd d MMM, HH:mm") + "?\n\n" + cc.Path + "\n\nYour current saves are backed up first.", "Restore file", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                            if (!Confirm(w, "Restore file", "Put back " + System.IO.Path.GetFileName(cc.Path) + " from " + src.When.ToString("dddd d MMM, HH:mm") + "?", cc.Path, "Restore file")) return;   // v1.17
                             try
                             {
                                 SafetyBackup(g, "before restoring a file");
@@ -1625,7 +1703,7 @@ namespace HallowVault
             to.SelectedIndex = 0;
             from.SelectionChanged += (s, e) => refresh(); to.SelectionChanged += (s, e) => refresh();
             refresh();
-            var close = new Button { Content = "Close", Style = (Style)FindResource("Btn"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), IsCancel = true };
+            var close = new Button { Content = "Close", Style = (Style)FindResource("Ghost"), HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0), IsCancel = true };
             sp.Children.Add(close); w.Content = sp; return w;
         }
 
@@ -1660,6 +1738,8 @@ namespace HallowVault
         {
             if (!string.IsNullOrEmpty(S.CopyDir)) { copyState = Backups.CopyState(Root, S.CopyDir, S.CopyKeep); ShowCopyState(); Fill(); }
             Snap.Save(this, System.IO.Path.Combine(dir, "main.png"), 1060, 740);
+            Snap.Save(this, System.IO.Path.Combine(dir, "main-narrow.png"), MinWidth, MinHeight);   // v1.17: the smallest window
+            settingsPanel.Visibility = Visibility.Visible; Snap.Save(this, System.IO.Path.Combine(dir, "settings-narrow.png"), MinWidth, MinHeight); settingsPanel.Visibility = Visibility.Collapsed;
             settingsPanel.Visibility = Visibility.Visible; Snap.Save(this, System.IO.Path.Combine(dir, "settings.png"), 1060, 740);
             var ssv = settingsPanel.Child as ScrollViewer; if (ssv != null) { ssv.ScrollToEnd(); ssv.UpdateLayout(); Snap.Save(this, System.IO.Path.Combine(dir, "settings-end.png"), 1060, 740); ssv.ScrollToEnd(); ssv.UpdateLayout(); Snap.Save(this, System.IO.Path.Combine(dir, "settings-end.png"), 1060, 740); }
             var cr = Crash.Reports().FirstOrDefault(); if (cr != null) { var cw0 = BuildCrash(cr, this); Snap.Save(cw0, System.IO.Path.Combine(dir, "crash.png"), cw0.Width, 0); }
@@ -1681,6 +1761,8 @@ namespace HallowVault
             if (g != null)
             {
                 var rw = BuildRestore(g); Snap.Save(rw, System.IO.Path.Combine(dir, "restore.png"), rw.Width, 0);
+                Button cgo; var cfw = BuildConfirm(this, "Restore", "Put back " + Poss(g.Name) + " saves from " + history[g.Id][0].When.ToString("dddd d MMM, HH:mm") + "?", "The files in this version replace the ones there now. Files made since stay - a restore never deletes.", "Restore", out cgo);   // v1.17
+                Snap.Save(cfw, System.IO.Path.Combine(dir, "restore-confirm.png"), cfw.Width, 0);
                 var hs = history[g.Id]; var cw = BuildCompare(g, hs, hs[hs.Count - 1], this); Snap.Save(cw, System.IO.Path.Combine(dir, "compare.png"), cw.Width, 0);
             }
             var wn = new WhatsNewWindow(WhatsNew.Since("1.12")); Snap.Save(wn, System.IO.Path.Combine(dir, "whatsnew.png"), wn.Width, 0);   // v1.14

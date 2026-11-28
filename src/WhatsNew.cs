@@ -13,6 +13,7 @@ namespace HallowVault
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("1.17", new[] { "A cleaner, calmer look matching Hallow Hub: a slim header with one main button and a More menu for the rest, quiet buttons, Settings as its own page, slim scroll bars and a status bar", "Restoring asks in Vault's own look - what is put back, from when, and that your current saves are backed up first" }),
             Tuple.Create("1.16", new[] { "Hallow family backup (the Family backup button): every Hallow app's settings, Hallow Keys' and Hallow Authenticator's encrypted backups (copied as they are, never opened) and optionally Clips favourites - daily and after changes, to another drive, a USB drive or your NAS, keeping the newest 14 versions", "Restore a date, app by app (each app is asked to quit first); Test restore checks a version without restoring. If Windows' Ransomware protection blocks a destination, Vault says so and shows how to allow it" }),
             Tuple.Create("1.15", new[] { "Light mode readability fixes: green and amber status text, accent buttons (white text on a darker fill for light accents like violet) and accent text are easier to read", "Open windows switch look and accent straight away when you change them" }),
             Tuple.Create("1.14", new[] { "Light and dark mode: follows Hallow Toolkit's Light / Dark / Same as Windows, live", "Settings > Look: Follow Hallow, Light or Dark just for Vault" }),
@@ -50,21 +51,21 @@ namespace HallowVault
             Background = (Brush)FindResource("Bg"); Foreground = (Brush)FindResource("Text");
             FontFamily = new FontFamily("Segoe UI"); FontSize = 12.5; WindowStartupLocation = WindowStartupLocation.CenterOwner; ShowInTaskbar = false;
             Look.Follow(this);   // v1.14
-            var sp = new StackPanel { Margin = new Thickness(26, 20, 26, 20) };
-            sp.Children.Add(new TextBlock { Text = "What's new in Hallow Vault " + Program.Version, FontSize = 20, FontWeight = FontWeights.Bold, Foreground = Accent.Brush(), Margin = new Thickness(0, 0, 0, 12) });
+            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
+            sp.Children.Add(new TextBlock { Text = "What's new in Hallow Vault " + Program.Version, FontSize = 20, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8) });
             foreach (var v in items)
             {
-                sp.Children.Add(new TextBlock { Text = v.Item1, FontWeight = FontWeights.Bold, Foreground = B("#A98BE0"), Margin = new Thickness(0, 6, 0, 3) });
+                sp.Children.Add(new TextBlock { Text = "VERSION " + v.Item1, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 12, 0, 6) });   // v1.17: a quiet section label
                 foreach (var line in v.Item2)
                 {
                     var d = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
-                    var dot = new TextBlock { Text = "•", Foreground = Accent.Brush(), Width = 16, FontWeight = FontWeights.Bold }; DockPanel.SetDock(dot, Dock.Left);
+                    var dot = new TextBlock { Text = "•", Foreground = (Brush)FindResource("Muted"), Width = 16, FontWeight = FontWeights.Bold }; DockPanel.SetDock(dot, Dock.Left);
                     d.Children.Add(dot); d.Children.Add(new TextBlock { Text = line, TextWrapping = TextWrapping.Wrap });
                     sp.Children.Add(d);
                 }
             }
             var foot = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 16, 0, 0) };
-            var all = new Button { Content = "All release notes", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0) };
+            var all = new Button { Content = "All release notes", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 8, 0) };
             all.Click += (s, e) => { try { Process.Start(new ProcessStartInfo("https://github.com/Dom428/hallow-vault/releases") { UseShellExecute = true }); } catch { } };
             var ok = new Button { Content = "Got it", Style = (Style)FindResource("Accent"), MinWidth = 90 };
             ok.Click += (s, e) => Close();

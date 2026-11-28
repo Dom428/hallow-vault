@@ -6,8 +6,15 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Hallow Vault opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 1.17
+- A cleaner, calmer look matching Hallow Hub: a slim header with one main button, a ... (More)
+  menu for the rest (Hallow family backup, Check backups, the vault folder, the log), quiet
+  buttons, Settings as its own page, slim scroll bars and a status bar.
+- Restoring asks in Vault's own look: what is put back, from when, and that your current saves are
+  backed up first.
+
 WHAT'S NEW IN 1.16
-- Hallow family backup (the Family backup button): every Hallow app's settings, Hallow Keys' and
+- Hallow family backup (now in the ... menu): every Hallow app's settings, Hallow Keys' and
   Hallow Authenticator's encrypted backups (copied exactly as they are - never opened) and, if you
   like, Clips favourites. Daily and after changes, to another drive, a USB drive or your NAS,
   keeping the newest 14 versions (old ones go to the Recycle Bin).
@@ -33,7 +40,7 @@ WHAT'S NEW IN 1.13
   Cloud already syncs.
 
 WHAT'S NEW IN 1.12
-- Check backups (the heart button, or Settings): every zip must open and every file must match
+- Check backups (now in the ... menu, or Settings): every zip must open and every file must match
   its checksum - green, amber or red per game. It only reads. Weekly check in Settings (off).
 - Add a game: back up a game no launcher knows - a name, its save folders and its .exe if you like.
 

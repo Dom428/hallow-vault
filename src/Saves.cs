@@ -80,7 +80,7 @@ namespace HallowVault
             if (g.Source == "hallow")
             {
                 add(System.IO.Path.Combine(Roaming, "HallowMixer"), "Hallow Mixer");
-                add(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "HallowMixer"), "Hallow Mixer EQ");
+                add(System.IO.Path.Combine(Home != null ? System.IO.Path.Combine(Home, "ProgramData") : Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "HallowMixer"), "Hallow Mixer EQ");   // v1.17: a fake profile has its own
                 add(System.IO.Path.Combine(Roaming, "HallowHub"), "Hallow Hub");
                 add(System.IO.Path.Combine(Roaming, "HallowVault"), "Hallow Vault");
             }
