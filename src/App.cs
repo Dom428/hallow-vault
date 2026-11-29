@@ -23,14 +23,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Vault")]
 [assembly: AssemblyProduct("Hallow Vault")]
 [assembly: AssemblyDescription("Backs up your game saves and the whole Hallow family, and puts any version back")]
-[assembly: AssemblyVersion("1.17.0.0")]
-[assembly: AssemblyFileVersion("1.17.0.0")]
+[assembly: AssemblyVersion("1.17.1.0")]
+[assembly: AssemblyFileVersion("1.17.1.0")]
 
 namespace HallowVault
 {
     public static class Program
     {
-        public const string Version = "1.17";
+        public const string Version = "1.17.1";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -563,14 +563,14 @@ namespace HallowVault
         void CheckForUpdate(bool manual)
         {
             if (Snap.On) return;
-            if (manual) Status("Checking GitHub for a newer Hallow Vault...");
+            if (manual) Status("Checking for a newer Hallow Vault...");
             new Thread(() =>
             {
                 var r = Updater.Latest();
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
                     S.LastUpdateCheck = DateTime.Now.ToString("o"); S.Save();
-                    if (r == null) { if (manual) Status("Couldn't reach GitHub - try again later."); return; }
+                    if (r == null) { if (manual) Status("Couldn't reach the update server - try again later."); return; }
                     if (!Updater.IsNewer(r)) { if (manual) Status("You have the newest version (v" + Program.Version + ")."); return; }
                     pending = r; updateBtn.Content = "Update to v" + r.Version.ToString(2); updateBtn.Visibility = Visibility.Visible;
                     updateBtn.ToolTip = (r.Notes ?? "").Length > 600 ? r.Notes.Substring(0, 600) + "..." : r.Notes;
@@ -583,7 +583,7 @@ namespace HallowVault
             if (pending == null) return;
             if (Link.TestDir != null) { Status("Test copy: updates aren't installed."); return; }
             lock (busy) if (working) { Status("A backup is running - update when it's done."); return; }
-            if (MessageBox.Show(this, "Install Hallow Vault v" + pending.Version.ToString(2) + " now?\n\nIt downloads from GitHub, checks the file, and reopens by itself. Your backups and settings are kept.", "Update Hallow Vault", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(this, "Install Hallow Vault v" + pending.Version.ToString(2) + " now?\n\nIt downloads the update, checks the file, and reopens by itself. Your backups and settings are kept.", "Update Hallow Vault", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
             updateBtn.IsEnabled = false; updateBtn.Content = "Updating...";
             var r = pending; S.Save();
             new Thread(() =>
@@ -1047,11 +1047,11 @@ namespace HallowVault
             // v1.11: the online save database
             sp.Children.Add(Section("Save database"));
             sw("Online save database (where 19,000+ games keep their saves)", S.UseManifest, v => { S.UseManifest = v; if (v && !Manifest.Loaded) CheckManifest(true); else Rescan(); ShowManifestState(); });
-            hint("Ludusavi's save database, built from PCGamingWiki. Vault downloads it from GitHub and checks once a week for a newer one - nothing about your PC is sent. Vault's own detection still adds anything it misses.", 52).Margin = new Thickness(52, -2, 0, 4);
+            hint("A community list of where games keep their saves (credits in About). Vault downloads it and checks once a week for a newer one - nothing about your PC is sent. Vault's own detection still adds anything it misses.", 52).Margin = new Thickness(52, -2, 0, 4);
             manState = new TextBlock { FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(52, 0, 0, 6) }; sp.Children.Add(manState); ShowManifestState();
             sw("Also back up settings files the database lists (not only saves)", S.ManifestConfig, v => { S.ManifestConfig = v; Saves.ManifestConfig = v; Rescan(); });
             sp.Children.Add(Section("About"));
-            sp.Children.Add(new TextBlock { Text = "Backups are ordinary .zip files you can open anywhere. Logs, caches and crash dumps are left out, and so are secrets like app keys.\n\nSave database: Ludusavi's manifest by Matthew T. Kennerly (MIT, github.com/mtkennerly/ludusavi-manifest), compiled from PCGamingWiki (CC BY-NC-SA 3.0, pcgamingwiki.com).",
+            sp.Children.Add(new TextBlock { Text = "Backups are ordinary .zip files you can open anywhere. Logs, caches and crash dumps are left out, and so are secrets like app keys.\n\nWhat powers Hallow Vault:\n- Save database: Ludusavi's manifest by Matthew T. Kennerly (MIT, github.com/mtkennerly/ludusavi-manifest), compiled from PCGamingWiki (CC BY-NC-SA 3.0, pcgamingwiki.com), downloaded from GitHub.\n- Updates: GitHub releases, checked against GitHub's SHA-256.\n- Icons: Font Awesome Free 7.3.1 by Fonticons, Inc. (CC BY 4.0).",
                 Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 0) });
             var verRow = new DockPanel { Margin = new Thickness(0, 12, 0, 0) };
             var chk = new Button { Content = "Check for updates", Style = (Style)FindResource("Btn") }; chk.Click += (s, e) => CheckForUpdate(true);

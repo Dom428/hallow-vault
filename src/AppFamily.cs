@@ -242,7 +242,7 @@ namespace HallowVault
                 var cl = new CheckBox { Content = new TextBlock { Text = "Also copy Hallow Clips favourites (" + (clips.Count == 0 ? "none starred now" : Pl(clips.Count, "clip") + ", " + VaultSettings.Size(clips.Sum(x => x.Bytes))) + ") - copied once to each destination, not versioned", TextWrapping = TextWrapping.Wrap }, IsChecked = F.Clips, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 4, 0, 0) };
                 cl.Click += (s, e) => { F.Clips = cl.IsChecked == true; S.Save(); };
                 body.Children.Add(cl);
-                body.Children.Add(Muted("Left out: caches, WebView2 browser data, logs, crash dumps, temp files, programs and secrets (app keys, Hallow Keys' vault file and Secret Key file, VPN sign-in). Settings files over 16 MB are left out too." + (notes.Count > 0 ? " " + string.Join("; ", notes.Take(3)) + "." : ""), 11, 4));
+                body.Children.Add(Muted("Left out: caches, browser engine data, logs, crash dumps, temp files, programs and secrets (app keys, Hallow Keys' vault file and Secret Key file, VPN sign-in). Settings files over 16 MB are left out too." + (notes.Count > 0 ? " " + string.Join("; ", notes.Take(3)) + "." : ""), 11, 4));
                 var keepRow = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
                 var kb = new ComboBox { Style = (Style)FindResource("Combo"), Width = 170 };
                 foreach (var n in new[] { 7, 14, 30, 60 }) kb.Items.Add(new ComboBoxItem { Content = "Newest " + n, Tag = n });

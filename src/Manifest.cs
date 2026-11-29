@@ -159,7 +159,7 @@ namespace HallowVault
                     wc.Headers[HttpRequestHeader.Accept] = "application/vnd.github+json";
                     var list = wc.DownloadString(ApiUrl);
                     var m = Regex.Match(list, "\"name\"\\s*:\\s*\"manifest\\.yaml\"[^}]*?\"sha\"\\s*:\\s*\"([0-9a-f]{40})\"");
-                    if (!m.Success) return "Couldn't read the save database's version on GitHub - using " + (Loaded ? "the copy from " + Updated.Value.ToString("d MMM") : "Vault's own detection") + ".";
+                    if (!m.Success) return "Couldn't check the save database's version online - using " + (Loaded ? "the copy from " + Updated.Value.ToString("d MMM") : "Vault's own detection") + ".";
                     sha = m.Groups[1].Value;
                 }
             }

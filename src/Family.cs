@@ -488,7 +488,7 @@ namespace HallowVault
             {
                 var parts = clean.Substring(2).Split('\\').Where(x => x.Length > 0).ToArray();
                 if (parts.Length < 2) return "A network path needs a share: \\\\NAS\\share (and a folder in it if you like).";
-                if (!PrivateHost(parts[0])) return "Hallow Vault only backs up to your own network: a NAS name like \\\\NAS, a .local / .lan name, or a private address (192.168.x.x, 10.x.x.x, 172.16-31.x.x, Tailscale 100.64-127.x.x).";
+                if (!PrivateHost(parts[0])) return "Hallow Vault only backs up to your own network: a NAS name like \\\\NAS, a .local / .lan name, or a private address (192.168.x.x, 10.x.x.x, 172.16-31.x.x, or a private-network 100.64-127.x.x).";
             }
             var c = clean;
             if (have != null && have.Any(h => string.Equals(h.TrimEnd('\\'), c.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase))) return "That destination is already in the list.";

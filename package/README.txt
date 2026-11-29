@@ -6,6 +6,9 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Hallow Vault opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 1.17.1
+- Cleaner wording: Hallow's own names on everyday screens; the parts that power it are listed under Settings > About.
+
 WHAT'S NEW IN 1.17
 - A cleaner, calmer look matching Hallow Hub: a slim header with one main button, a ... (More)
   menu for the rest (Hallow family backup, Check backups, the vault folder, the log), quiet
