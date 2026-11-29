@@ -53,6 +53,7 @@ namespace HallowVault
             }
             catch { return null; }
         }
+        public static string Ver(Version v) { return v.Build > 0 ? v.ToString(3) : v.ToString(2); }   // what people see: "1.4.1" for a patch release, "1.4" for 1.4 or 1.4.0 (ToString(3) throws when Build is -1)
         public static bool IsNewer(GhRelease r) { return r != null && r.Zip != null && r.Version > new Version(Current.Major, Current.Minor, Math.Max(0, Current.Build)); }
 
         // Downloads the release zip, checks its SHA-256 against GitHub's, unpacks it and runs its installer

@@ -13,6 +13,7 @@ namespace HallowVault
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("1.17.2", new[] { "Update prompts show the full version number (e.g. v1.4.1)" }),
             Tuple.Create("1.17.1", new[] { "Cleaner wording: Hallow's own names on everyday screens; the parts that power it are listed under Settings > About" }),
             Tuple.Create("1.17", new[] { "A cleaner, calmer look matching Hallow Hub: a slim header with one main button and a More menu for the rest, quiet buttons, Settings as its own page, slim scroll bars and a status bar", "Restoring asks in Vault's own look - what is put back, from when, and that your current saves are backed up first" }),
             Tuple.Create("1.16", new[] { "Hallow family backup (the Family backup button): every Hallow app's settings, Hallow Keys' and Hallow Authenticator's encrypted backups (copied as they are, never opened) and optionally Clips favourites - daily and after changes, to another drive, a USB drive or your NAS, keeping the newest 14 versions", "Restore a date, app by app (each app is asked to quit first); Test restore checks a version without restoring. If Windows' Ransomware protection blocks a destination, Vault says so and shows how to allow it" }),

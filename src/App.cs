@@ -23,14 +23,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Vault")]
 [assembly: AssemblyProduct("Hallow Vault")]
 [assembly: AssemblyDescription("Backs up your game saves and the whole Hallow family, and puts any version back")]
-[assembly: AssemblyVersion("1.17.1.0")]
-[assembly: AssemblyFileVersion("1.17.1.0")]
+[assembly: AssemblyVersion("1.17.2.0")]
+[assembly: AssemblyFileVersion("1.17.2.0")]
 
 namespace HallowVault
 {
     public static class Program
     {
-        public const string Version = "1.17.1";
+        public const string Version = "1.17.2";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -572,9 +572,9 @@ namespace HallowVault
                     S.LastUpdateCheck = DateTime.Now.ToString("o"); S.Save();
                     if (r == null) { if (manual) Status("Couldn't reach the update server - try again later."); return; }
                     if (!Updater.IsNewer(r)) { if (manual) Status("You have the newest version (v" + Program.Version + ")."); return; }
-                    pending = r; updateBtn.Content = "Update to v" + r.Version.ToString(2); updateBtn.Visibility = Visibility.Visible;
+                    pending = r; updateBtn.Content = "Update to v" + Updater.Ver(r.Version); updateBtn.Visibility = Visibility.Visible;
                     updateBtn.ToolTip = (r.Notes ?? "").Length > 600 ? r.Notes.Substring(0, 600) + "..." : r.Notes;
-                    Status("Hallow Vault v" + r.Version.ToString(2) + " is out - click Update at the top (your backups and settings are kept).");
+                    Status("Hallow Vault v" + Updater.Ver(r.Version) + " is out - click Update at the top (your backups and settings are kept).");
                 }));
             }) { IsBackground = true }.Start();
         }
@@ -583,13 +583,13 @@ namespace HallowVault
             if (pending == null) return;
             if (Link.TestDir != null) { Status("Test copy: updates aren't installed."); return; }
             lock (busy) if (working) { Status("A backup is running - update when it's done."); return; }
-            if (MessageBox.Show(this, "Install Hallow Vault v" + pending.Version.ToString(2) + " now?\n\nIt downloads the update, checks the file, and reopens by itself. Your backups and settings are kept.", "Update Hallow Vault", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(this, "Install Hallow Vault v" + Updater.Ver(pending.Version) + " now?\n\nIt downloads the update, checks the file, and reopens by itself. Your backups and settings are kept.", "Update Hallow Vault", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
             updateBtn.IsEnabled = false; updateBtn.Content = "Updating...";
             var r = pending; S.Save();
             new Thread(() =>
             {
                 var err = Updater.Install(r);
-                Dispatcher.BeginInvoke(new Action(() => { if (err != null) { Status(err); updateBtn.IsEnabled = true; updateBtn.Content = "Update to v" + r.Version.ToString(2); } else Status("Installing the update - Hallow Vault reopens in a few seconds."); }));
+                Dispatcher.BeginInvoke(new Action(() => { if (err != null) { Status(err); updateBtn.IsEnabled = true; updateBtn.Content = "Update to v" + Updater.Ver(r.Version); } else Status("Installing the update - Hallow Vault reopens in a few seconds."); }));
             }) { IsBackground = true }.Start();
         }
 
@@ -901,7 +901,7 @@ namespace HallowVault
             var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
             updateBtn = new Button { Content = "Update", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };   // v1.8
             updateBtn.Click += (s, e) => InstallUpdate();
-            if (pending != null) { updateBtn.Content = "Update to v" + pending.Version.ToString(2); updateBtn.Visibility = Visibility.Visible; }
+            if (pending != null) { updateBtn.Content = "Update to v" + Updater.Ver(pending.Version); updateBtn.Visibility = Visibility.Visible; }
             right.Children.Add(updateBtn);
             var addGame = new Button { Content = "Add a game", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 6, 0), ToolTip = "Back up a game no launcher knows: give it a name and its save folders" };   // v1.12
             addGame.Click += (s, e) => BuildCustom(null, this).ShowDialog();
