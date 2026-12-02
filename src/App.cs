@@ -23,14 +23,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Vault")]
 [assembly: AssemblyProduct("Hallow Vault")]
 [assembly: AssemblyDescription("Backs up your game saves and the whole Hallow family, and puts any version back")]
-[assembly: AssemblyVersion("1.17.2.0")]
-[assembly: AssemblyFileVersion("1.17.2.0")]
+[assembly: AssemblyVersion("1.17.3.0")]
+[assembly: AssemblyFileVersion("1.17.3.0")]
 
 namespace HallowVault
 {
     public static class Program
     {
-        public const string Version = "1.17.2";
+        public const string Version = "1.17.3";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -451,7 +451,7 @@ namespace HallowVault
                 remove.Click += (s, e) =>
                 {
                     var dir = Backups.GameDir(Root, c.ToGame()); var n = Backups.ZipsIn(dir).Count;
-                    if (MessageBox.Show(w, "Remove " + c.Name + " from Hallow Vault?\n\n" + (n > 0 ? "Its " + n + (n == 1 ? " backup stays" : " backups stay") + " in " + dir + " - nothing is deleted. Add the game again with the same name to see " + (n == 1 ? "it" : "them") + " again." : "Nothing is deleted."), "Remove game", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                    if (!Ask(w, "Remove game", "Remove " + c.Name + " from Hallow Vault?", (n > 0 ? "Its " + n + (n == 1 ? " backup stays" : " backups stay") + " in " + dir + " - nothing is deleted. Add the game again with the same name to see " + (n == 1 ? "it" : "them") + " again." : "Nothing is deleted."), "Remove game", "Keep it", AskTone.Danger)) return;
                     var nm = c.Name; CustomGame.Remove(S, c); S.Save(); w.Close(); Rescan();
                     Log.Add(nm, "removed from Vault (its backups were kept)");
                     Status(nm + " removed from Vault." + (n > 0 ? " Its backups are still in " + dir + "." : ""));
@@ -583,7 +583,7 @@ namespace HallowVault
             if (pending == null) return;
             if (Link.TestDir != null) { Status("Test copy: updates aren't installed."); return; }
             lock (busy) if (working) { Status("A backup is running - update when it's done."); return; }
-            if (MessageBox.Show(this, "Install Hallow Vault v" + Updater.Ver(pending.Version) + " now?\n\nIt downloads the update, checks the file, and reopens by itself. Your backups and settings are kept.", "Update Hallow Vault", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (!Ask(this, "Update Hallow Vault", "Install Hallow Vault v" + Updater.Ver(pending.Version) + " now?", "It downloads the update, checks the file, and reopens by itself. Your backups and settings are kept.", "Install now", "Not now", AskTone.Plain)) return;
             updateBtn.IsEnabled = false; updateBtn.Content = "Updating...";
             var r = pending; S.Save();
             new Thread(() =>
@@ -793,8 +793,8 @@ namespace HallowVault
             {
                 var pick = boxes.Where(x => x.Item1.IsChecked == true).Select(x => x.Item2).ToList(); if (pick.Count == 0) return;
                 var running = pick.Select(LocalGame).Where(x => x != null && Running(x)).Select(x => x.Name).ToList();
-                if (running.Count > 0) { MessageBox.Show(w, "Close " + string.Join(", ", running) + " first - a running game would overwrite the restored files.", "Import", MessageBoxButton.OK, MessageBoxImage.Information); return; }
-                if (MessageBox.Show(w, "Put back the newest saves of " + pick.Count + (pick.Count == 1 ? " game" : " games") + "?\n\nThe saves already on this PC are backed up first.", "Import", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                if (running.Count > 0) { Tell(w, "Import", "Close " + string.Join(", ", running) + " first", "A running game would overwrite the restored files.", true); return; }
+                if (!Ask(w, new AskSpec { Title = "Import", Question = "Put back the newest saves of " + pick.Count + (pick.Count == 1 ? " game" : " games") + "?", Detail = "The saves already on this PC are backed up first.", Go = "Put back saves", Stay = "Cancel", Tone = AskTone.Careful, Icon = "clock-rotate-left" })) return;
                 var here = Places.Here(steamUser); int ok = 0; var fails = new List<string>();
                 foreach (var mg in pick)
                 {
@@ -1511,31 +1511,16 @@ namespace HallowVault
         }
         // v1.17: a restore asks in Vault's own look (it was a plain Windows message box): the question, what happens, and - always - that your
         // current saves are backed up first. Esc or Cancel says no; nothing is restored unless you press the button.
-        bool Confirm(Window owner, string title, string question, string detail, string yes)
-        {
-            Button go; var w = BuildConfirm(owner, title, question, detail, yes, out go); var ok = false;
-            go.Click += (s, e) => { ok = true; w.Close(); };
-            w.ShowDialog(); return ok;
-        }
+        // v1.17.3: built by the general question window in src\Ask.cs (every question and message in Vault uses it now).
+        bool Confirm(Window owner, string title, string question, string detail, string yes) { return Ask(owner, RestoreAsk(title, question, detail, yes)); }
         Window BuildConfirm(Window owner, string title, string question, string detail, string yes, out Button go)
         {
-            var w = Dialog(title, 480, owner);
-            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
-            var head = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
-            var ic = Icons.Make("clock-rotate-left", 18, Accent.Brush()); ic.Margin = new Thickness(0, 2, 12, 0); ic.VerticalAlignment = VerticalAlignment.Top; DockPanel.SetDock(ic, Dock.Left); head.Children.Add(ic);
-            head.Children.Add(new TextBlock { Text = question, FontSize = 16, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
-            sp.Children.Add(head);
-            if (!string.IsNullOrEmpty(detail)) sp.Children.Add(new TextBlock { Text = detail, Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(30, 0, 0, 10) });
-            var safe = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 9, 12, 9), Margin = new Thickness(30, 2, 0, 0) };
-            var sr = new DockPanel(); var si = Icons.Make("shield-halved", 14, B("#6ED28C")); si.Margin = new Thickness(0, 0, 10, 0); si.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(si, Dock.Left); sr.Children.Add(si);
-            sr.Children.Add(new TextBlock { Text = "Your current saves are backed up first, so you can always come back to them.", TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
-            safe.Child = sr; sp.Children.Add(safe);
-            var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 18, 0, 0) };
-            var cancel = new Button { Content = "Cancel", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 8, 0), IsCancel = true };
-            var ok = new Button { Content = yes, Style = (Style)FindResource("Accent"), MinWidth = 96 }; go = ok;
-            row.Children.Add(cancel); row.Children.Add(ok); sp.Children.Add(row);
-            w.Content = sp; w.Loaded += (s, e) => cancel.Focus();
-            return w;
+            var v = BuildAsk(owner, RestoreAsk(title, question, detail, yes)); go = v.GoButton;
+            return v.Window;
+        }
+        static AskSpec RestoreAsk(string title, string question, string detail, string yes)
+        {
+            return new AskSpec { Title = title, Question = question, Detail = detail, Go = yes, Stay = "Cancel", Tone = AskTone.Careful, Icon = "clock-rotate-left", SafeNote = true };
         }
         // v1.13: the safety backup before any restore (whole version or one file) - the saves as they are now, always, even if nothing changed.
         // Throws if it can't be made, so the restore doesn't happen.
@@ -1560,7 +1545,7 @@ namespace HallowVault
                 var go = new Button { Content = "Restore this", Style = (Style)FindResource("Btn") };
                 go.Click += (s, e) =>
                 {
-                    if (Running(g)) { MessageBox.Show(w, "Close " + g.Name + " first - a running game would overwrite the restored files.", "Restore", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+                    if (Running(g)) { Tell(w, "Restore", "Close " + g.Name + " first", "A running game would overwrite the restored files.", true); return; }
                     if (!Confirm(w, "Restore", "Put back " + Poss(g.Name) + " saves from " + bb.When.ToString("dddd d MMM, HH:mm") + "?", "The files in this version replace the ones there now. Files made since stay - a restore never deletes.", "Restore")) return;   // v1.17: in Vault's own look
                     try
                     {
@@ -1571,7 +1556,7 @@ namespace HallowVault
                         w.Close(); history[g.Id] = Backups.List(Root, g); Fill();
                         Status(n + " files put back for " + g.Name + " (from " + bb.When.ToString("d MMM HH:mm") + "). Your saves from just before are kept as a backup too.");
                     }
-                    catch (Exception ex) { MessageBox.Show(w, "Couldn't restore: " + ex.Message, "Restore"); }
+                    catch (Exception ex) { Tell(w, "Restore", "Couldn't restore", ex.Message, true); }
                 };
                 DockPanel.SetDock(go, Dock.Right); r.Children.Add(go);
                 var cmp = new Button { Content = "Preview", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 6, 0), ToolTip = "See what restoring this would change - files added, removed or changed since, with sizes and times - and put back just one file if you like" };
@@ -1669,19 +1654,19 @@ namespace HallowVault
                             ToolTip = "Put back just this file from " + src.When.ToString("d MMM HH:mm") + " (your saves are backed up first)" };
                         one.Click += (s2, e2) =>
                         {
-                            if (Running(g)) { MessageBox.Show(w, "Close " + g.Name + " first - a running game would overwrite the restored file.", "Restore file", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+                            if (Running(g)) { Tell(w, "Restore file", "Close " + g.Name + " first", "A running game would overwrite the restored file.", true); return; }
                             if (!Confirm(w, "Restore file", "Put back " + System.IO.Path.GetFileName(cc.Path) + " from " + src.When.ToString("dddd d MMM, HH:mm") + "?", cc.Path, "Restore file")) return;   // v1.17
                             try
                             {
                                 SafetyBackup(g, "before restoring a file");
-                                if (!Backups.RestoreFile(src, cc.Path)) { MessageBox.Show(w, "That backup doesn't have this file.", "Restore file"); return; }
+                                if (!Backups.RestoreFile(src, cc.Path)) { Tell(w, "Restore file", "That backup doesn't have this file", null, true); return; }
                                 Log.Add(g.Name, "restored one file from the version of " + src.When.ToString("yyyy-MM-dd HH:mm") + ": " + cc.Path + " (the saves from just before were backed up)");
                                 S.LastSig.Remove(g.Id); S.Save();
                                 rs = Saves.Find(g, steamUser, ExtraOf(g)); history[g.Id] = Backups.List(Root, g); if (!Snap.On) Fill();
                                 Status(System.IO.Path.GetFileName(cc.Path) + " put back for " + g.Name + " (from " + src.When.ToString("d MMM HH:mm") + "). Your saves from just before are kept as a backup too.");
                                 refresh();
                             }
-                            catch (Exception ex) { MessageBox.Show(w, "Couldn't restore that file: " + ex.Message, "Restore file"); }
+                            catch (Exception ex) { Tell(w, "Restore file", "Couldn't restore that file", ex.Message, true); }
                         };
                         DockPanel.SetDock(one, Dock.Right); d.Children.Add(one);
                         var size = new TextBlock { Width = 130, TextAlignment = TextAlignment.Right, Foreground = (Brush)FindResource("Muted"), VerticalAlignment = VerticalAlignment.Center,
@@ -1764,6 +1749,19 @@ namespace HallowVault
                 Button cgo; var cfw = BuildConfirm(this, "Restore", "Put back " + Poss(g.Name) + " saves from " + history[g.Id][0].When.ToString("dddd d MMM, HH:mm") + "?", "The files in this version replace the ones there now. Files made since stay - a restore never deletes.", "Restore", out cgo);   // v1.17
                 Snap.Save(cfw, System.IO.Path.Combine(dir, "restore-confirm.png"), cfw.Width, 0);
                 var hs = history[g.Id]; var cw = BuildCompare(g, hs, hs[hs.Count - 1], this); Snap.Save(cw, System.IO.Path.Combine(dir, "compare.png"), cw.Width, 0);
+            }
+            // v1.17.3: Vault's own questions and messages (made-up names), at their normal width and squeezed
+            var asks = new Dictionary<string, AskSpec>
+            {
+                { "ask-remove", new AskSpec { Title = "Remove game", Question = "Remove Ember Road from Hallow Vault?", Detail = "Its 3 backups stay in the vault folder - nothing is deleted. Add the game again with the same name to see them again.", Go = "Remove game", Stay = "Keep it", Tone = AskTone.Danger } },
+                { "ask-update", new AskSpec { Title = "Update Hallow Vault", Question = "Install Hallow Vault v1.17.4 now?", Detail = "It downloads the update, checks the file, and reopens by itself. Your backups and settings are kept.", Go = "Install now", Stay = "Not now" } },
+                { "ask-running", new AskSpec { Title = "Restore", Question = "Close Ember Road first", Detail = "A running game would overwrite the restored files.", Go = "Close", Icon = "triangle-exclamation" } },
+                { "ask-family-stop", new AskSpec { Title = "Hallow family backup", Question = "Stop backing up to E:\\Family backup?", Detail = "The versions already there stay where they are.", Go = "Stop backing up", Stay = "Keep backing up", Tone = AskTone.Danger } },
+            };
+            foreach (var a in asks)
+            {
+                var av = BuildAsk(this, a.Value); Snap.Save(av.Window, System.IO.Path.Combine(dir, a.Key + ".png"), 480, 0);
+                av = BuildAsk(this, a.Value); Snap.Save(av.Window, System.IO.Path.Combine(dir, a.Key + "-narrow.png"), 340, 0);
             }
             var wn = new WhatsNewWindow(WhatsNew.Since("1.12")); Snap.Save(wn, System.IO.Path.Combine(dir, "whatsnew.png"), wn.Width, 0);   // v1.14
             SnapFamily(dir);   // v1.16

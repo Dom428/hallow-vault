@@ -193,7 +193,7 @@ namespace HallowVault
             var now = new Button { Content = "Back up now", Style = (Style)FindResource("Accent"), Margin = new Thickness(0, 0, 8, 0) };
             now.Click += (s, e) =>
             {
-                var r = FamilyBackupNow(); if (r != "ok") { Status(r.Substring(6)); MessageBox.Show(w, char.ToUpper(r[6]) + r.Substring(7) + ".", "Hallow family backup", MessageBoxButton.OK, MessageBoxImage.Information); }
+                var r = FamilyBackupNow(); if (r != "ok") { Status(r.Substring(6)); Tell(w, "Hallow family backup", "Can't back up right now", char.ToUpper(r[6]) + r.Substring(7) + ".", true); }
             };
             var close = new Button { Content = "Close", Style = (Style)FindResource("Ghost"), IsCancel = true };
             close.Click += (s, e) => w.Close();
@@ -263,7 +263,7 @@ namespace HallowVault
                     var rm = new Button { Content = "Remove", Style = (Style)FindResource("Ghost"), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top, ToolTip = "Stop backing up here (the versions already there stay)" };
                     rm.Click += (s, e) =>
                     {
-                        if (!Snap.On && MessageBox.Show(w, "Stop backing up to " + dd.Path + "?\n\nThe versions already there stay where they are.", "Hallow family backup", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                        if (!Snap.On && !Ask(w, "Hallow family backup", "Stop backing up to " + dd.Path + "?", "The versions already there stay where they are.", "Stop backing up", "Keep backing up", AskTone.Danger)) return;
                         F.Dests.Remove(dd); if (F.Dests.Count == 0) F.On = false; S.Save(); WriteStatus(); Fill(); fill(); RefreshDestCache();
                     };
                     DockPanel.SetDock(rm, Dock.Right); dp.Children.Add(rm);
@@ -334,12 +334,12 @@ namespace HallowVault
             {
                 if (err == Family.BlockedText)
                 {
-                    if (MessageBox.Show(owner, err + "\n\nOpen the page where you can allow Hallow Vault?", "Hallow family backup", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes) OpenAllowHelper();
+                    if (Ask(owner, new AskSpec { Title = "Hallow family backup", Question = "Open the page where you can allow Hallow Vault?", Detail = err, Go = "Open the page", Stay = "Not now", Tone = AskTone.Plain, Icon = "triangle-exclamation" })) OpenAllowHelper();
                 }
-                else MessageBox.Show(owner, err, "Hallow family backup", MessageBoxButton.OK, MessageBoxImage.Information);
+                else Tell(owner, "Hallow family backup", "Can't back up there", err, true);
                 return false;
             }
-            if (Family.Guarded(clean) && MessageBox.Show(owner, clean + " is guarded by Windows' Ransomware protection (it's on this PC), which can block Hallow Vault from writing there later.\n\nA folder outside Documents, Desktop and Pictures is safer. Use it anyway?", "Hallow family backup", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return false;
+            if (Family.Guarded(clean) && !Ask(owner, new AskSpec { Title = "Hallow family backup", Question = "Use this folder anyway?", Detail = clean + " is guarded by Windows' Ransomware protection (it's on this PC), which can block Hallow Vault from writing there later. A folder outside Documents, Desktop and Pictures is safer.", Go = "Use it anyway", Stay = "Cancel", Tone = AskTone.Careful, Icon = "triangle-exclamation" })) return false;
             F.Dests.Add(new FamilyDest { Path = clean });
             if (!F.On) { F.On = true; if (F.OnSince.Length == 0) F.OnSince = DateTime.Now.ToString("o"); }
             S.Save(); WriteStatus(); Fill(); fill(); RefreshDestCache();
@@ -413,7 +413,7 @@ namespace HallowVault
             {
                 var pick = boxes.Where(b => b.Item1.IsChecked == true).Select(b => b.Item2).ToList(); if (pick.Count == 0 || pickV == null) return;
                 var closing = pick.Where(g => g.Kind == "settings" && g.App != "Hallow").Select(g => "Hallow " + g.App).ToList();
-                if (MessageBox.Show(w, "Put back from " + pickV.When.ToString("dddd d MMM, HH:mm") + ":\n\n" + string.Join("\n", pick.Select(g => "  \u2022 " + g.Label)) + (closing.Count > 0 ? "\n\nIf they're running, " + string.Join(", ", closing) + (closing.Count == 1 ? " is" : " are") + " asked to quit first. The files they replace are kept." : ""), "Restore", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                if (!Ask(w, new AskSpec { Title = "Restore", Question = "Put back from " + pickV.When.ToString("dddd d MMM, HH:mm") + "?", Detail = string.Join("\n", pick.Select(g => "  \u2022 " + g.Label)) + (closing.Count > 0 ? "\n\nIf they're running, " + string.Join(", ", closing) + (closing.Count == 1 ? " is" : " are") + " asked to quit first. The files they replace are kept." : ""), Go = "Put back", Stay = "Cancel", Tone = AskTone.Careful, Icon = "clock-rotate-left" })) return;
                 var zip = pickV.File; var keys = pick.Select(g => g.Key).ToList(); var dest = pickDest; var safety = VaultSettings.Dir;
                 go.IsEnabled = test.IsEnabled = false; result.Foreground = (Brush)FindResource("Text"); result.Text = "Restoring... (closing apps first can take a few seconds)";
                 new Thread(() =>

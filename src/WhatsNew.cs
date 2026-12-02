@@ -13,6 +13,7 @@ namespace HallowVault
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("1.17.3", new[] { "Questions and messages in Vault's own look instead of Windows' plain message boxes: verb buttons (\"Remove game\" / \"Keep it\"), red for removing or stopping, the safe choice focused, Esc cancels" }),
             Tuple.Create("1.17.2", new[] { "Update prompts show the full version number (e.g. v1.4.1)" }),
             Tuple.Create("1.17.1", new[] { "Cleaner wording: Hallow's own names on everyday screens; the parts that power it are listed under Settings > About" }),
             Tuple.Create("1.17", new[] { "A cleaner, calmer look matching Hallow Hub: a slim header with one main button and a More menu for the rest, quiet buttons, Settings as its own page, slim scroll bars and a status bar", "Restoring asks in Vault's own look - what is put back, from when, and that your current saves are backed up first" }),

@@ -4,6 +4,11 @@ $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $wpf = "$fw\WPF"
 $src = Join-Path $PSScriptRoot 'src'
 $out = Join-Path $PSScriptRoot 'HallowVault.exe'
+# Test (v1.17.3): every question and message uses Vault's own window (src\Ask.cs) - the build fails if a plain Windows message box comes
+# back into src. The only allowed one is a line marked "last-resort" (a crash before any window exists).
+$plain = @(Select-String -Path (Join-Path $src '*.cs') -Pattern 'MessageBox\.Show' | Where-Object { $_.Line -notmatch 'last-resort' })
+if ($plain.Count -gt 0) { $plain | ForEach-Object { "MessageBox.Show in src\$($_.Filename):$($_.LineNumber)" }; throw "Use Vault's own question window (Ask / Tell in src\Ask.cs) instead of MessageBox.Show" }
+"Test passed: no MessageBox.Show in src"
 $refs = "$wpf\PresentationFramework.dll", "$wpf\PresentationCore.dll", "$wpf\WindowsBase.dll", "$fw\System.Xaml.dll",
     "$fw\System.Windows.Forms.dll", "$fw\System.Drawing.dll", "$fw\System.Runtime.Serialization.dll", "$fw\System.Core.dll", "$fw\System.IO.Compression.dll", "$fw\System.IO.Compression.FileSystem.dll", "$fw\System.Web.Extensions.dll", "$fw\System.Xml.dll", "$fw\System.Xml.Linq.dll", "$fw\System.Security.dll", "$fw\System.Runtime.dll"
 $args = @('/nologo', '/target:winexe', '/optimize+', "/out:$out", "/win32icon:$src\hallow.ico", "/resource:$src\Theme.xaml,HallowVault.Theme.xaml") +

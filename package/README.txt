@@ -6,6 +6,10 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Hallow Vault opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 1.17.3
+- Questions and messages in Vault's own look instead of Windows' plain message boxes: verb buttons ("Remove game" /
+  "Keep it"), red for removing or stopping, the safe choice focused, Esc cancels. Same questions, same answers.
+
 WHAT'S NEW IN 1.17.2
 - Update prompts show the full version number (e.g. v1.4.1).
 
