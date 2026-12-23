@@ -1,4 +1,8 @@
 ﻿# Builds HallowVault.exe with the C# compiler that ships with Windows (.NET Framework 4.8) - nothing to install.
+#   .\build.ps1          the app
+#   .\build.ps1 -Tests   also tests\VaultTests.exe (v1.18). The tests use made-up games and saves in a scratch folder only - never your
+#                        vault, settings, saves, registry, network or tray. Run tests\VaultTests.exe afterwards: 0 = all passed.
+param([switch]$Tests)
 $ErrorActionPreference = 'Stop'
 $fw = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
 $wpf = "$fw\WPF"
@@ -16,3 +20,11 @@ $args = @('/nologo', '/target:winexe', '/optimize+', "/out:$out", "/win32icon:$s
 & "$fw\csc.exe" @args
 if ($LASTEXITCODE -ne 0) { throw "Build failed" }
 "Built $out ($([math]::Round((Get-Item $out).Length / 1KB)) KB)"
+if ($Tests) {
+    $t = Join-Path $PSScriptRoot 'tests\VaultTests.exe'
+    $targs = @('/nologo', '/target:exe', '/optimize+', "/out:$t", '/main:HallowVault.Tests.Run', "/resource:$src\Theme.xaml,HallowVault.Theme.xaml") +
+        ($refs | ForEach-Object { "/reference:$_" }) + (Get-ChildItem $src -Filter *.cs | ForEach-Object FullName) + (Get-ChildItem (Join-Path $PSScriptRoot 'tests') -Filter *.cs | ForEach-Object FullName)
+    & "$fw\csc.exe" @targs
+    if ($LASTEXITCODE -ne 0) { throw "Test build failed" }
+    "Built $t"
+}

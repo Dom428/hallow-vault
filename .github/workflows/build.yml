@@ -16,9 +16,14 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build
+      - name: Build (and the tests)
         shell: powershell
-        run: ./build.ps1
+        run: ./build.ps1 -Tests
+      - name: Tests (made-up games and saves only)
+        shell: powershell
+        run: |
+          & .\tests\VaultTests.exe
+          if ($LASTEXITCODE -ne 0) { throw "tests failed" }
       - name: Pictures of every window (made-up data)
         continue-on-error: true
         shell: powershell

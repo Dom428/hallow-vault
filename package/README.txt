@@ -6,6 +6,15 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Hallow Vault opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 1.18
+- Find a game: a search box above the games (Ctrl+F) and filters - All, Needs a look, Not backed
+  up yet, Turned off - with their counts. A failed last backup now shows on the game's card.
+  Opening Vault with hundreds of games is much faster.
+- Name a version in Restore ("before the final boss") and find versions by name, reason or date.
+- Restore to a folder: a version's files go into a new folder you pick - your saves aren't touched.
+- Keyboard shortcuts: Ctrl+B back up everything, Ctrl+N add a game, F5 look again, Ctrl+L backup
+  log, Ctrl+, Settings, Esc clears the search (all listed in Settings).
+
 WHAT'S NEW IN 1.17.3
 - Questions and messages in Vault's own look instead of Windows' plain message boxes: verb buttons ("Remove game" /
   "Keep it"), red for removing or stopping, the safe choice focused, Esc cancels. Same questions, same answers.

@@ -89,7 +89,7 @@ namespace HallowVault
             var mg = g.Source == "hallow" || ManifestFor == null ? null : ManifestFor(g);
             if (mg != null)
             {
-                var steamRoot = Library.SteamPath(); var accts = new List<string>();
+                var steamRoot = SteamRoot(); var accts = new List<string>();
                 try { if (steamRoot != null && Directory.Exists(System.IO.Path.Combine(steamRoot, "userdata"))) accts = Directory.GetDirectories(System.IO.Path.Combine(steamRoot, "userdata")).Select(System.IO.Path.GetFileName).Where(n => n.All(char.IsDigit)).ToList(); } catch { }
                 var bases = dirs0.Count > 0 ? dirs0 : new List<string> { null };
                 foreach (var b in bases)
@@ -162,7 +162,7 @@ namespace HallowVault
                     foreach (var gk in RegChildren(key, want)) add(Reg.Prefix + gk, "Registry");
             }
             // v1.13: the common places games keep saves, from a built-in list (Documents\My Games, Saved Games, LocalLow\<company>, AppData)
-            var steamRoot2 = Library.SteamPath();
+            var steamRoot2 = SteamRoot();   // v1.18: once per scan
             foreach (var hit in CommonPlaces(gameNames, false)) if (!TooBroad(hit.Item1, dirs, steamRoot2)) add(hit.Item1, hit.Item2);   // the sure ones first
             if (guessFolders && !list.Any(x => !x.Kind.StartsWith("Steam")))   // then guesses, only if still nothing
                 foreach (var hit in CommonPlaces(gameNames, true).Where(h => h.Item2 == "AppData" || h.Item2 == "Documents")) if (!TooBroad(hit.Item1, dirs, steamRoot2)) add(hit.Item1, hit.Item2);
@@ -188,6 +188,30 @@ namespace HallowVault
             Tuple.Create(@"{docs}\{game}", "Documents", false),
         };
         static readonly HashSet<string> NotGameDirs = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Programs", "Packages", "Microsoft", "Temp", "Steam", "My Games", "Saved Games", "Hallow Vault" };
+        // v1.18: while Vault looks for every game's saves at once (BeginScan ... EndScan), each common place is listed - and its folder names
+        // normalised - once, not once per game: 400 games used to take ~14 s with a full Saved Games folder, now well under a second.
+        // Outside a scan (a backup, a restore) folders are always listed fresh.
+        [ThreadStatic] static Dictionary<string, List<Tuple<string, string>>> scanDirs; [ThreadStatic] static string scanSteam; [ThreadStatic] static bool scanSteamRead;   // (per thread: a backup running meanwhile lists fresh)
+        public static void BeginScan() { scanDirs = new Dictionary<string, List<Tuple<string, string>>>(StringComparer.OrdinalIgnoreCase); scanSteamRead = false; }
+        public static void EndScan() { scanDirs = null; scanSteamRead = false; scanSteam = null; }
+        // (full path, normalised name) of the folders in `dir`; empty if it isn't there
+        static List<Tuple<string, string>> SubDirs(string dir)
+        {
+            List<Tuple<string, string>> l;
+            if (scanDirs != null && scanDirs.TryGetValue(dir, out l)) return l;
+            l = new List<Tuple<string, string>>();
+            try { if (Directory.Exists(dir)) foreach (var d in Directory.GetDirectories(dir)) l.Add(Tuple.Create(d, Library.Norm(System.IO.Path.GetFileName(d)))); } catch { }
+            if (scanDirs != null) scanDirs[dir] = l;
+            return l;
+        }
+        // Steam's folder (once per scan). Test profiles (Home set) never read it from the registry.
+        static string SteamRoot()
+        {
+            if (Home != null) return null;
+            if (scanDirs == null) return Library.SteamPath();
+            if (!scanSteamRead) { scanSteam = Library.SteamPath(); scanSteamRead = true; }
+            return scanSteam;
+        }
         // (folder, kind) for every pattern that matches one of the game's names
         public static List<Tuple<string, string>> CommonPlaces(IEnumerable<string> gameNorms, bool guesses)
         {
@@ -199,18 +223,19 @@ namespace HallowVault
                 var bases = new List<string>();
                 var first = parts[0].Replace("\\{game}", "");
                 if (parts.Length == 1) bases.Add(first);
-                else try { if (Directory.Exists(first)) bases.AddRange(Directory.GetDirectories(first).Where(d => !NotGameDirs.Contains(System.IO.Path.GetFileName(d)))); } catch { }
+                else bases.AddRange(SubDirs(first).Select(d => d.Item1).Where(d => !NotGameDirs.Contains(System.IO.Path.GetFileName(d))));
                 foreach (var b in bases)
-                    try { if (Directory.Exists(b)) foreach (var d in Directory.GetDirectories(b)) if (!NotGameDirs.Contains(System.IO.Path.GetFileName(d)) && NameMatches(System.IO.Path.GetFileName(d), names)) res.Add(Tuple.Create(d, p.Item2)); } catch { }
+                    foreach (var d in SubDirs(b)) if (!NotGameDirs.Contains(System.IO.Path.GetFileName(d.Item1)) && NormMatches(d.Item2, names)) res.Add(Tuple.Create(d.Item1, p.Item2));   // v1.18: listed once per scan
             }
             return res;
         }
         // does a folder's name stand for the game? The same letters and digits ("Dark Souls III" = "DarkSoulsIII"), a leading "The" left out,
         // or one ending with the other when the shorter has 8+ letters ("Skyrim Special Edition" for "The Elder Scrolls V: Skyrim Special Edition")
-        public static bool NameMatches(string folder, IEnumerable<string> gameNorms)
+        public static bool NameMatches(string folder, IEnumerable<string> gameNorms) { return NormMatches(Library.Norm(folder), gameNorms); }
+        static bool NormMatches(string folderNorm, IEnumerable<string> gameNorms)
         {
             Func<string, string> the = s => s.StartsWith("the") && s.Length > 6 ? s.Substring(3) : s;
-            var f = the(Library.Norm(folder)); if (f.Length < 3) return false;
+            var f = the(folderNorm ?? ""); if (f.Length < 3) return false;
             foreach (var n0 in gameNorms)
             {
                 var n = the(n0 ?? ""); if (n.Length < 3) continue;
@@ -383,6 +408,7 @@ namespace HallowVault
         [DataMember] public List<bool> IsFile = new List<bool>();      // that root is a single file, not a folder
         [DataMember(EmitDefaultValue = false)] public List<string> Files;   // v1.12: "<entry>\t<bytes>" for every file in the zip (null in older backups)
         public string File; public long Bytes; public bool Pinned;   // v1.7: pinned versions are never pruned
+        public string Note;   // v1.18: your name for this version ("before the final boss"), from notes.txt next to the zips
         public DateTime When { get { DateTime d; return DateTime.TryParse(Created, null, System.Globalization.DateTimeStyles.RoundtripKind, out d) ? d.ToLocalTime() : System.IO.File.GetCreationTime(File); } }
     }
 
@@ -456,7 +482,7 @@ namespace HallowVault
         {
             var dir = GameDir(root, g); var res = new List<BackupInfo>();
             if (!Directory.Exists(dir)) return res;
-            var pins = Pins(dir);
+            var pins = Pins(dir); var notes = Notes(dir);
             foreach (var f in Directory.GetFiles(dir, "*.zip").OrderByDescending(f => f))
             {
                 BackupInfo b = null;
@@ -467,6 +493,7 @@ namespace HallowVault
                 catch { }
                 if (b == null) b = new BackupInfo { Game = g.Name, Reason = "?" };
                 b.File = f; b.Bytes = new FileInfo(f).Length; b.Pinned = pins.Contains(System.IO.Path.GetFileName(f)); res.Add(b);
+                string note; if (notes.TryGetValue(System.IO.Path.GetFileName(f), out note)) b.Note = note;   // v1.18
             }
             return res;
         }
@@ -495,6 +522,56 @@ namespace HallowVault
             pins.RemoveWhere(n => !File.Exists(System.IO.Path.Combine(dir, n)));   // forget pins of deleted zips
             var f = System.IO.Path.Combine(dir, PinsFile);
             if (pins.Count == 0) { if (File.Exists(f)) File.Delete(f); } else File.WriteAllLines(f, pins.OrderBy(x => x, StringComparer.Ordinal));
+        }
+
+        // ---- v1.18: notes - your own name for a version ("before the final boss"). notes.txt next to the zips: "<zip name>\t<note>" per line
+        // (UTF-8), so like pins.txt it travels with the vault, the second copy and Export. A note never changes the zip itself.
+        public const string NotesFile = "notes.txt";
+        public const int NoteMax = 80;
+        public static Dictionary<string, string> Notes(string dir)
+        {
+            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                var f = System.IO.Path.Combine(dir, NotesFile);
+                if (File.Exists(f)) foreach (var l in File.ReadAllLines(f, Encoding.UTF8)) { var t = l.IndexOf('\t'); if (t > 0) { var n = CleanNote(l.Substring(t + 1)); if (n.Length > 0) d[l.Substring(0, t).Trim()] = n; } }
+            }
+            catch { }
+            return d;
+        }
+        // one line, no tabs or control characters, at most NoteMax characters
+        public static string CleanNote(string note)
+        {
+            var s = new string((note ?? "").Select(c => char.IsControl(c) ? ' ' : c).ToArray()).Trim();
+            while (s.Contains("  ")) s = s.Replace("  ", " ");
+            return s.Length > NoteMax ? s.Substring(0, NoteMax).TrimEnd() : s;
+        }
+        // sets (or with an empty note, removes) a version's note; returns the note as stored
+        public static string SetNote(string zip, string note)
+        {
+            var dir = System.IO.Path.GetDirectoryName(zip); var notes = Notes(dir); var name = System.IO.Path.GetFileName(zip);
+            var n = CleanNote(note);
+            if (n.Length > 0) notes[name] = n; else notes.Remove(name);
+            foreach (var k in notes.Keys.ToList()) if (!File.Exists(System.IO.Path.Combine(dir, k))) notes.Remove(k);   // forget notes of pruned zips
+            var f = System.IO.Path.Combine(dir, NotesFile);
+            if (notes.Count == 0) { if (File.Exists(f)) File.Delete(f); }
+            else
+            {
+                var tmp = f + ".tmp";
+                File.WriteAllLines(tmp, notes.OrderBy(x => x.Key, StringComparer.Ordinal).Select(x => x.Key + "\t" + x.Value), new UTF8Encoding(false));
+                if (File.Exists(f)) File.Replace(tmp, f, null); else File.Move(tmp, f);
+            }
+            return n;
+        }
+
+        // ---- v1.18: the versions of one game for the family link ("versions <game>": Hallow Hub, Hallow Remote, scripts)
+        public static Dictionary<string, object> VersionsData(string game, List<BackupInfo> hs, Func<string, string> checkOf)
+        {
+            var vl = new List<object>();
+            foreach (var b in hs)
+                vl.Add(new Dictionary<string, object> { { "file", System.IO.Path.GetFileName(b.File) }, { "when", Link.Time(b.When) }, { "bytes", b.Bytes }, { "reason", b.Reason },
+                    { "pinned", b.Pinned }, { "note", string.IsNullOrEmpty(b.Note) ? null : b.Note }, { "check", checkOf == null ? null : checkOf(b.File) } });
+            return new Dictionary<string, object> { { "game", game }, { "versions", vl } };
         }
         public static BackupInfo Read(string zip)
         {
@@ -573,6 +650,8 @@ namespace HallowVault
                     }
                     var pf = System.IO.Path.Combine(dir, PinsFile); var pt = System.IO.Path.Combine(dst, PinsFile);   // v1.7: pins go along
                     if (File.Exists(pf)) File.Copy(pf, pt, true); else if (File.Exists(pt)) File.Delete(pt);
+                    var nf = System.IO.Path.Combine(dir, NotesFile); var nt = System.IO.Path.Combine(dst, NotesFile);   // v1.18: and the notes
+                    if (File.Exists(nf)) File.Copy(nf, nt, true); else if (File.Exists(nt)) File.Delete(nt);
                     var copies = Zips(dst); List<FileInfo> gone;
                     if (keep <= 0) { var oldest = have[have.Count - 1].Name; gone = copies.Where(c => string.CompareOrdinal(c.Name, oldest) < 0).ToList(); }
                     else gone = copies.Where(c => !pins.Contains(c.Name)).Skip(Math.Max(1, keep)).ToList();   // its own retention (never the copy's newest)
@@ -691,7 +770,7 @@ namespace HallowVault
         // ---- v1.10: is the second copy keeping up? Behind = vault backups the copy doesn't have; conflicts = copies a cloud app made
         // when two versions of a file met ("<backup> (1).zip", "<backup>-DESKTOP-PC.zip", "<backup> (conflicted copy ...).zip", "pins (1).txt").
         public class CopyInfo { public bool Reachable; public int Behind; public List<string> Conflicts = new List<string>(); public DateTime? Last; public string Error; }
-        static readonly System.Text.RegularExpressions.Regex ConflictName = new System.Text.RegularExpressions.Regex(@"^(\d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d.+\.zip|pins.+\.txt)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        static readonly System.Text.RegularExpressions.Regex ConflictName = new System.Text.RegularExpressions.Regex(@"^(\d{4}-\d\d-\d\d \d\d\.\d\d\.\d\d.+\.zip|pins.+\.txt|notes.+\.txt)$", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         public static CopyInfo CopyState(string root, string copyRoot) { return CopyState(root, copyRoot, 0); }
         public static CopyInfo CopyState(string root, string copyRoot, int keep)
         {
@@ -808,6 +887,53 @@ namespace HallowVault
                     e.ExtractToFile(dest, true); n++;
                 }
             return n;
+        }
+
+        // v1.18: restore to another folder (Ludusavi calls it a redirect) - a version's files go into a NEW folder
+        // "<folder>\<game> <date>" (", 2" ... if that's taken), one subfolder per save place, and nothing else is touched: your saves,
+        // the registry and the folder's other files stay as they are. A registry export is written as its .reg file, never imported.
+        // "Where these came from.txt" lists each subfolder's original place. Returns the new folder; `files` = files written.
+        public const string OriginsFile = "Where these came from.txt";
+        public static string RestoreTo(BackupInfo b, string folder, out int files)
+        {
+            files = 0;
+            if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) throw new IOException("That folder isn't there.");
+            var baseName = SafeName((string.IsNullOrEmpty(b.Game) ? "Game" : b.Game) + " " + b.When.ToString("yyyy-MM-dd HHmm"));
+            var outDir = System.IO.Path.Combine(folder, baseName);
+            for (int i = 2; Directory.Exists(outDir) || File.Exists(outDir); i++) outDir = System.IO.Path.Combine(folder, baseName + " (" + i + ")");
+            var full = System.IO.Path.GetFullPath(outDir).TrimEnd('\\') + "\\";
+            // a readable, unique subfolder name per save place
+            var leaf = new List<string>(); var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < b.Roots.Count; i++)
+            {
+                var r = (b.Roots[i] ?? "").TrimEnd('\\');
+                var isFile = b.IsFile != null && i < b.IsFile.Count && b.IsFile[i];
+                var nm = Reg.Is(r) ? "Registry " + SafeName(System.IO.Path.GetFileName(r)) : SafeName(isFile ? System.IO.Path.GetFileName(System.IO.Path.GetDirectoryName(r) ?? "") : System.IO.Path.GetFileName(r));
+                if (nm.Length == 0 || nm == "Game") nm = "Save place " + (i + 1);
+                var u = nm; for (int k = 2; used.Contains(u); k++) u = nm + " (" + k + ")";
+                used.Add(u); leaf.Add(u);
+            }
+            Directory.CreateDirectory(outDir);
+            var origins = new List<string> { "Restored by Hallow Vault " + Program.Version + " from the backup of " + b.When.ToString("dddd d MMMM yyyy, HH:mm") + (string.IsNullOrEmpty(b.Note) ? "" : " (" + b.Note + ")") + ".", "Nothing was put back into the game's own folders. Each folder here came from:", "" };
+            for (int i = 0; i < leaf.Count; i++) origins.Add(leaf[i] + "  <-  " + b.Roots[i] + (Reg.Is(b.Roots[i]) ? "  (a registry export: double-click the .reg file only if you want those values back)" : ""));
+            using (var z = ZipFile.OpenRead(b.File))
+                foreach (var e in z.Entries)
+                {
+                    if (e.FullName == "vault.json" || e.FullName.EndsWith("/")) continue;
+                    var slash = e.FullName.IndexOf('/'); int idx;
+                    if (slash < 0 || !int.TryParse(e.FullName.Substring(0, slash), out idx) || idx < 0 || idx >= leaf.Count) continue;
+                    var rel = e.FullName.Substring(slash + 1).Replace('/', '\\');
+                    if (rel.Length == 0 || rel.Contains("..") || rel.Contains(":") || rel.StartsWith("\\")) continue;   // never outside the new folder
+                    var isFile = b.IsFile != null && idx < b.IsFile.Count && b.IsFile[idx];
+                    var dest = System.IO.Path.Combine(outDir, leaf[idx], isFile ? System.IO.Path.GetFileName(b.Roots[idx]) : rel);
+                    if (!System.IO.Path.GetFullPath(dest).StartsWith(full, StringComparison.OrdinalIgnoreCase)) continue;
+                    Directory.CreateDirectory(System.IO.Path.GetDirectoryName(dest));
+                    e.ExtractToFile(dest, false);
+                    try { File.SetLastWriteTime(dest, e.LastWriteTime.LocalDateTime); } catch { }
+                    files++;
+                }
+            File.WriteAllLines(System.IO.Path.Combine(outDir, OriginsFile), origins, new UTF8Encoding(true));
+            return outDir;
         }
     }
 }

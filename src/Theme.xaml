@@ -228,6 +228,20 @@
             <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="#1A0E04"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
         </Style.Triggers>
     </Style>
+    <!-- v1.18 (Hallow Hub's quiet pills): the main list's filters - no fill until picked, then a soft panel fill and bold text -->
+    <Style x:Key="Pill" TargetType="ToggleButton" BasedOn="{StaticResource Btn}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="Foreground" Value="#CFC8DC"/>
+        <Setter Property="Padding" Value="12,6"/>
+        <Style.Resources>
+            <SolidColorBrush x:Key="CheckedBg" Color="#3A3248"/>
+            <SolidColorBrush x:Key="CheckedLine" Color="#3A3248"/>
+        </Style.Resources>
+        <Style.Triggers>
+            <Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="#ECE8F4"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+        </Style.Triggers>
+    </Style>
     <!-- Search box -->
     <Style x:Key="Search" TargetType="TextBox">
         <Setter Property="Foreground" Value="#ECE8F4"/>

@@ -57,6 +57,8 @@ namespace HallowVault
                 foreach (var f in take) { File.Copy(f.FullName, Path.Combine(to, f.Name), true); g.Files.Add(f.Name); }
                 var keptPins = take.Where(f => pins.Contains(f.Name)).Select(f => f.Name).ToList();
                 if (keptPins.Count > 0) File.WriteAllLines(Path.Combine(to, Backups.PinsFile), keptPins);
+                var notes = Backups.Notes(dir); var keptNotes = take.Where(f => notes.ContainsKey(f.Name)).Select(f => f.Name + "\t" + notes[f.Name]).ToList();   // v1.18: and their notes
+                if (keptNotes.Count > 0) File.WriteAllLines(Path.Combine(to, Backups.NotesFile), keptNotes, new System.Text.UTF8Encoding(false));
                 man.Games.Add(g); games++;
             }
             using (var fs = File.Create(Path.Combine(outDir, ManifestName))) new DataContractJsonSerializer(typeof(MoveManifest)).WriteObject(fs, man);
