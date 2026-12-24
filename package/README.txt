@@ -6,6 +6,10 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Hallow Vault opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 1.19
+- Switches, tabs and option buttons work for screen readers and other accessibility tools: flipping one saves the
+  setting or opens the page, just like a click.
+
 WHAT'S NEW IN 1.18
 - Find a game: a search box above the games (Ctrl+F) and filters - All, Needs a look, Not backed
   up yet, Turned off - with their counts. A failed last backup now shows on the game's card.

@@ -23,14 +23,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Vault")]
 [assembly: AssemblyProduct("Hallow Vault")]
 [assembly: AssemblyDescription("Backs up your game saves and the whole Hallow family, and puts any version back")]
-[assembly: AssemblyVersion("1.18.0.0")]
-[assembly: AssemblyFileVersion("1.18.0.0")]
+[assembly: AssemblyVersion("1.19.0.0")]
+[assembly: AssemblyFileVersion("1.19.0.0")]
 
 namespace HallowVault
 {
     public static class Program
     {
-        public const string Version = "1.18";
+        public const string Version = "1.19";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -805,8 +805,8 @@ namespace HallowVault
             {
                 var local = LocalGame(mg); var b = Backups.Read(System.IO.Path.Combine(folder, mg.Folder, mg.Files[0]));
                 var label = mg.Name + (b == null ? "" : "   \u00B7   " + b.When.ToString("d MMM yyyy, HH:mm") + "   \u00B7   " + VaultSettings.Size(b.Bytes)) + (local == null ? "   \u00B7   not installed here" : "") + (mg.Files.Count > 1 ? "   \u00B7   +" + (mg.Files.Count - 1) + " pinned" : "");
-                var c = new CheckBox { Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap }, IsChecked = local != null && b != null, IsEnabled = b != null, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 0, 0, 2) };
-                boxes.Add(Tuple.Create(c, mg)); lst.Children.Add(c);
+                var c = new SwitchBox { Content = new TextBlock { Text = label, TextWrapping = TextWrapping.Wrap }, IsChecked = local != null && b != null, IsEnabled = b != null, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 0, 0, 2) };
+                boxes.Add(Tuple.Create((CheckBox)c, mg)); lst.Children.Add(c);
             }
             sp.Children.Add(new ScrollViewer { Content = lst, MaxHeight = 380, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
@@ -947,7 +947,7 @@ namespace HallowVault
             mItem("Backup log...", "list", "What was backed up, skipped, refused or failed, and when", () => BuildLog(this).ShowDialog());
             more.ContextMenu = mm; more.Click += (s, e) => { mm.IsOpen = true; };
             right.Children.Add(more);
-            gearBtn = new ToggleButton { Content = "Settings", Tag = "icon", Width = 36, Height = 34, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Settings (Ctrl+,)" };
+            gearBtn = new SwitchToggle { Content = "Settings", Tag = "icon", Width = 36, Height = 34, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Settings (Ctrl+,)" };
             gearBtn.Checked += (s, e) => settingsPanel.Visibility = Visibility.Visible;
             gearBtn.Unchecked += (s, e) => settingsPanel.Visibility = Visibility.Collapsed;
             right.Children.Add(gearBtn);
@@ -1005,7 +1005,7 @@ namespace HallowVault
             foreach (var p in GameFilter.Pills)
             {
                 var id = p.Item1;
-                var tb = new ToggleButton { Content = p.Item2, Style = (Style)FindResource("Pill"), Margin = new Thickness(0, 0, 4, 0), IsChecked = id == pill };
+                var tb = new SwitchToggle { Content = p.Item2, Style = (Style)FindResource("Pill"), Margin = new Thickness(0, 0, 4, 0), IsChecked = id == pill };
                 tb.Click += (s, e) => { pill = id; foreach (var kv in pills) kv.Value.IsChecked = kv.Key == pill; ApplyFilter(); };
                 pills[id] = tb; pillRow.Children.Add(tb);
             }
@@ -1129,7 +1129,7 @@ namespace HallowVault
             pickRow("Compression", new object[] { "best", "fast", "none" }, new[] { "Smallest", "Faster", "None (fastest)" }, S.Compression, v => { S.Compression = (string)v; ApplyCompression(); });
             Func<string, bool, Action<bool>, CheckBox> sw = (text, on, set) =>
             {
-                var c = new CheckBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on, Style = (Style)FindResource("Switch") };
+                var c = new SwitchBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on, Style = (Style)FindResource("Switch") };
                 c.Click += (s, e) => { set(c.IsChecked == true); S.Save(); }; sp.Children.Add(c); return c;
             };
             sw("Back up a game's saves when it closes", S.OnClose, v => S.OnClose = v);

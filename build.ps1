@@ -13,7 +13,7 @@ $out = Join-Path $PSScriptRoot 'HallowVault.exe'
 $plain = @(Select-String -Path (Join-Path $src '*.cs') -Pattern 'MessageBox\.Show' | Where-Object { $_.Line -notmatch 'last-resort' })
 if ($plain.Count -gt 0) { $plain | ForEach-Object { "MessageBox.Show in src\$($_.Filename):$($_.LineNumber)" }; throw "Use Vault's own question window (Ask / Tell in src\Ask.cs) instead of MessageBox.Show" }
 "Test passed: no MessageBox.Show in src"
-$refs = "$wpf\PresentationFramework.dll", "$wpf\PresentationCore.dll", "$wpf\WindowsBase.dll", "$fw\System.Xaml.dll",
+$refs = "$wpf\PresentationFramework.dll", "$wpf\PresentationCore.dll", "$wpf\WindowsBase.dll", "$wpf\UIAutomationProvider.dll", "$wpf\UIAutomationTypes.dll", "$fw\System.Xaml.dll",
     "$fw\System.Windows.Forms.dll", "$fw\System.Drawing.dll", "$fw\System.Runtime.Serialization.dll", "$fw\System.Core.dll", "$fw\System.IO.Compression.dll", "$fw\System.IO.Compression.FileSystem.dll", "$fw\System.Web.Extensions.dll", "$fw\System.Xml.dll", "$fw\System.Xml.Linq.dll", "$fw\System.Security.dll", "$fw\System.Runtime.dll"
 $args = @('/nologo', '/target:winexe', '/optimize+', "/out:$out", "/win32icon:$src\hallow.ico", "/resource:$src\Theme.xaml,HallowVault.Theme.xaml") +
     ($refs | ForEach-Object { "/reference:$_" }) + (Get-ChildItem $src -Filter *.cs | ForEach-Object FullName)

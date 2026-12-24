@@ -215,7 +215,7 @@ namespace HallowVault
                 var dot = new Border { Width = 9, Height = 9, CornerRadius = new CornerRadius(5), Background = B(col), Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center };
                 st.Children.Add(dot); st.Children.Add(new TextBlock { Text = line, Foreground = T(col), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, MaxWidth = 680 });
                 body.Children.Add(st);
-                var on = new CheckBox { Content = new TextBlock { Text = "Back up the Hallow family (daily, and after changes - at most one new version every 3 hours)", TextWrapping = TextWrapping.Wrap }, IsChecked = F.On, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 6, 0, 0), IsEnabled = F.Dests.Count > 0 };
+                var on = new SwitchBox { Content = new TextBlock { Text = "Back up the Hallow family (daily, and after changes - at most one new version every 3 hours)", TextWrapping = TextWrapping.Wrap }, IsChecked = F.On, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 6, 0, 0), IsEnabled = F.Dests.Count > 0 };
                 on.Click += (s, e) => { F.On = on.IsChecked == true; if (F.On && F.OnSince.Length == 0) F.OnSince = DateTime.Now.ToString("o"); S.Save(); WriteStatus(); Fill(); fill(); if (F.On) FamilyTick(false, null); };
                 body.Children.Add(on);
 
@@ -239,7 +239,7 @@ namespace HallowVault
                 addRow(Family.Label("authenticator", "Authenticator"), auth.Count == 0 ? "none yet" : Pl(auth.Count, "file") + ", " + VaultSettings.Size(auth.Sum(x => x.Bytes)) + " - never opened", null);
                 body.Children.Add(grid);
                 if (keys.Count == 0) body.Children.Add(Muted("Hallow Keys hasn't made an automatic encrypted backup yet (Keys > Don't lose access > Automatic encrypted backups). Vault copies them from there as they are.", 11));
-                var cl = new CheckBox { Content = new TextBlock { Text = "Also copy Hallow Clips favourites (" + (clips.Count == 0 ? "none starred now" : Pl(clips.Count, "clip") + ", " + VaultSettings.Size(clips.Sum(x => x.Bytes))) + ") - copied once to each destination, not versioned", TextWrapping = TextWrapping.Wrap }, IsChecked = F.Clips, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 4, 0, 0) };
+                var cl = new SwitchBox { Content = new TextBlock { Text = "Also copy Hallow Clips favourites (" + (clips.Count == 0 ? "none starred now" : Pl(clips.Count, "clip") + ", " + VaultSettings.Size(clips.Sum(x => x.Bytes))) + ") - copied once to each destination, not versioned", TextWrapping = TextWrapping.Wrap }, IsChecked = F.Clips, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 4, 0, 0) };
                 cl.Click += (s, e) => { F.Clips = cl.IsChecked == true; S.Save(); };
                 body.Children.Add(cl);
                 body.Children.Add(Muted("Left out: caches, browser engine data, logs, crash dumps, temp files, programs and secrets (app keys, Hallow Keys' vault file and Secret Key file, VPN sign-in). Settings files over 16 MB are left out too." + (notes.Count > 0 ? " " + string.Join("; ", notes.Take(3)) + "." : ""), 11, 4));
@@ -380,9 +380,9 @@ namespace HallowVault
                 apps.Children.Add(new TextBlock { Text = pickV.When.ToString("dddd d MMM yyyy, HH:mm") + (pickV.ThisPc ? "" : "  (from " + pickV.Pc + ")"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
                 foreach (var g in Family.Groups(man))
                 {
-                    var cb = new CheckBox { Content = new TextBlock { Text = g.Label + "   \u00B7   " + g.Files + (g.Files == 1 ? " file" : " files") + ", " + VaultSettings.Size(g.Bytes) + (g.Kind == "settings" && g.App == "Vault" ? "   \u00B7   not while Vault runs" : ""), TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 0, 0, 2), IsEnabled = !(g.Kind == "settings" && g.App == "Vault") };
+                    var cb = new SwitchBox { Content = new TextBlock { Text = g.Label + "   \u00B7   " + g.Files + (g.Files == 1 ? " file" : " files") + ", " + VaultSettings.Size(g.Bytes) + (g.Kind == "settings" && g.App == "Vault" ? "   \u00B7   not while Vault runs" : ""), TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 0, 0, 2), IsEnabled = !(g.Kind == "settings" && g.App == "Vault") };
                     cb.Click += (s, e) => go.IsEnabled = boxes.Any(b => b.Item1.IsChecked == true);
-                    boxes.Add(Tuple.Create(cb, g)); apps.Children.Add(cb);
+                    boxes.Add(Tuple.Create((CheckBox)cb, g)); apps.Children.Add(cb);
                 }
             };
             Action showVersions = () =>
@@ -394,7 +394,7 @@ namespace HallowVault
                 RadioButton first = null;
                 foreach (var v in vs)
                 {
-                    var vv = v; var rb = new RadioButton { GroupName = "famver", Margin = new Thickness(0, 0, 0, 4), Foreground = (Brush)FindResource("Text"), Content = new TextBlock { Text = v.When.ToString("ddd d MMM yyyy, HH:mm") + (v.ThisPc ? "" : "  \u00B7  " + v.Pc) + "\n" + VaultSettings.Ago(v.When) + "  \u00B7  " + VaultSettings.Size(v.Bytes), TextWrapping = TextWrapping.Wrap } };
+                    var vv = v; var rb = new SwitchRadio { GroupName = "famver", Margin = new Thickness(0, 0, 0, 4), Foreground = (Brush)FindResource("Text"), Content = new TextBlock { Text = v.When.ToString("ddd d MMM yyyy, HH:mm") + (v.ThisPc ? "" : "  \u00B7  " + v.Pc) + "\n" + VaultSettings.Ago(v.When) + "  \u00B7  " + VaultSettings.Size(v.Bytes), TextWrapping = TextWrapping.Wrap } };
                     rb.Checked += (s, e) => { pickV = vv; result.Text = ""; showApps(); };
                     vlist.Children.Add(rb); if (first == null) first = rb;
                 }
