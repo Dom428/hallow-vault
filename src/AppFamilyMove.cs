@@ -24,7 +24,7 @@ namespace HallowVault
             sp.Children.Add(Muted("This is everything that will be written, from " + plan.When.ToString("dddd d MMM yyyy, HH:mm") + ". Nothing has been changed yet. Files that are replaced are copied to a safety folder first, and nothing is deleted.", 12, 0));
             var sum = new TextBlock { FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) }; sp.Children.Add(sum);
             var warn = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = T("#F0BE5A"), VerticalAlignment = VerticalAlignment.Center };
-            var warnBox = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 10, 10), Margin = new Thickness(0, 0, 0, 10) };
+            var warnBox = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 10, 10, 10), Margin = new Thickness(0, 0, 0, 10) };
             var warnRow = new DockPanel(); var look = new Button { Content = "Look again", Style = (Style)FindResource("Btn"), Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(look, Dock.Right);
             warnRow.Children.Add(look); warnRow.Children.Add(warn); warnBox.Child = warnRow; sp.Children.Add(warnBox);
             var lst = new StackPanel { Margin = new Thickness(0, 0, 10, 0) };
@@ -90,7 +90,7 @@ namespace HallowVault
         {
             var j = FamilyMove.Unfinished(VaultSettings.Dir).FirstOrDefault(); if (j == null || famBusy) return null;
             DateTime at; var when = DateTime.TryParse(j.Started, out at) ? at.ToString("d MMM, HH:mm") : "earlier";
-            var box = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 10, 10), Margin = new Thickness(0, 8, 0, 4) };
+            var box = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 10, 10, 10), Margin = new Thickness(0, 8, 0, 4) };
             var d = new DockPanel(); var bs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 0, 0) }; DockPanel.SetDock(bs, Dock.Right);
             var back = new Button { Content = "Put back", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 6, 0), ToolTip = "Put back the files that were here before that restore" };
             var keep = new Button { Content = "Leave it", Style = (Style)FindResource("Ghost"), ToolTip = "Keep the files as they are now; the ones from before stay in " + j.Dir };

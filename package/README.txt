@@ -6,6 +6,9 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Hallow Vault opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 1.21
+- A new look: neutral black or clean white and rounder corners, with a plain header. Everything is where it was.
+
 WHAT'S NEW IN 1.20
 - Search the Backup log and Check backups the same way as your games (Ctrl+F): a name, "failed",
   "damaged" or a date.

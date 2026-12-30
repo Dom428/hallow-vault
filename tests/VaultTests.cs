@@ -17,6 +17,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace HallowVault.Tests
 {
@@ -350,6 +351,15 @@ namespace HallowVault.Tests
                 Ok((bool)esc.Invoke(w, null) && visible() == 401, "Esc with no search goes back to All");
                 Ok(!(bool)esc.Invoke(w, null), "Esc with nothing to do is left alone");
                 var gear = (ToggleButton)t.GetField("gearBtn", bf).GetValue(w);
+                // 1.21, the Graphite look: neutral greys, a plain name in the text colour, and the header's tools fit at the smallest window
+                Snap.Save(w, Path.Combine(td, "smallest.png"), w.MinWidth, w.MinHeight);
+                var greys = new[] { "Bg", "Panel", "PanelHi", "Line", "Text", "Muted" }.Select(k => ((SolidColorBrush)w.FindResource(k)).Color).ToList();
+                Ok(greys.All(x => x.G >= x.R && Math.Max(x.G, x.B) - x.R <= 20), "1.21: the greys are neutral, no purple tint");
+                var name = FindAll<TextBlock>(w.Content as DependencyObject).FirstOrDefault(x => x.Text == "Hallow Vault");
+                Ok(name != null && ((SolidColorBrush)name.Foreground).Color == ((SolidColorBrush)w.FindResource("Text")).Color, "1.21: the header has the app's name in the text colour");
+                var headEl = (FrameworkElement)((FrameworkElement)gear.Parent).Parent; var tools = ((Panel)gear.Parent).Children.OfType<ButtonBase>().Where(x => x.Visibility == Visibility.Visible).ToList();
+                var firstX = tools[0].TranslatePoint(new Point(0, 0), headEl).X; var lastX = gear.TranslatePoint(new Point(gear.ActualWidth, 0), headEl).X; var nameEnd = name.TranslatePoint(new Point(name.ActualWidth, 0), headEl).X;
+                Ok(tools.Count == 4 && gear.ActualWidth > 20 && firstX > nameEnd && lastX <= headEl.ActualWidth + 0.5, "1.21: add, back up, more and settings fit beside the name at the smallest window (" + tools.Count + ", " + nameEnd + " < " + firstX + ")");
                 t.GetMethod("DoShortcut", bf).Invoke(w, new object[] { "settings" }); Ok(gear.IsChecked == true, "Ctrl+, opens Settings");
                 Ok((bool)esc.Invoke(w, null) && gear.IsChecked == false, "Esc closes Settings");
                 t.GetMethod("DoShortcut", bf).Invoke(w, new object[] { "settings" }); t.GetMethod("DoShortcut", bf).Invoke(w, new object[] { "find" });

@@ -23,14 +23,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Vault")]
 [assembly: AssemblyProduct("Hallow Vault")]
 [assembly: AssemblyDescription("Backs up your game saves and the whole Hallow family, and puts any version back")]
-[assembly: AssemblyVersion("1.20.0.0")]
-[assembly: AssemblyFileVersion("1.20.0.0")]
+[assembly: AssemblyVersion("1.21.0.0")]
+[assembly: AssemblyFileVersion("1.21.0.0")]
 
 namespace HallowVault
 {
     public static class Program
     {
-        public const string Version = "1.20";
+        public const string Version = "1.21";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -892,12 +892,11 @@ namespace HallowVault
         {
             var outer = new Grid();
             foreach (var h in new[] { GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto }) outer.RowDefinitions.Add(new RowDefinition { Height = h });
-            var headBar = new Border { BorderBrush = (Brush)FindResource("Line"), BorderThickness = new Thickness(0, 0, 0, 1) };
-            var head = new DockPanel { Height = 56, Margin = new Thickness(20, 0, 16, 0) };
+            // 1.21 (Graphite): one page and Settings, so no page bar - a plain header with the name, tools on the right, no lines
+            var head = new DockPanel { Height = 60, Margin = new Thickness(24, 0, 20, 0) };
             var title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-            try { title.Children.Add(new Image { Source = AppIcon(), Width = 26, Height = 26, Margin = new Thickness(0, 0, 10, 0) }); } catch { }
-            title.Children.Add(new TextBlock { Text = "HALLOW", FontSize = 18, FontWeight = FontWeights.SemiBold, Foreground = Accent.Brush(), VerticalAlignment = VerticalAlignment.Center });
-            title.Children.Add(new TextBlock { Text = " VAULT", FontSize = 17, FontWeight = FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center });
+            try { title.Children.Add(new Image { Source = AppIcon(), Width = 28, Height = 28, Margin = new Thickness(0, 0, 12, 0) }); } catch { }
+            title.Children.Add(new TextBlock { Text = "Hallow Vault", FontSize = 20, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Text"), VerticalAlignment = VerticalAlignment.Center });
             DockPanel.SetDock(title, Dock.Left); head.Children.Add(title);
             var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
             updateBtn = new Button { Content = "Update", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };   // v1.8
@@ -930,11 +929,11 @@ namespace HallowVault
             gearBtn.Unchecked += (s, e) => settingsPanel.Visibility = Visibility.Collapsed;
             right.Children.Add(gearBtn);
             head.Children.Add(right);
-            headBar.Child = head; Grid.SetRow(headBar, 0); outer.Children.Add(headBar);
+            Grid.SetRow(head, 0); outer.Children.Add(head);
 
-            var root = new Grid { Margin = new Thickness(24, 16, 14, 0) };   // (the list's slim scroll bar sits in the right margin)
+            var root = new Grid { Margin = new Thickness(24, 4, 14, 0) };   // (the list's slim scroll bar sits in the right margin)
             foreach (var h in new[] { GridLength.Auto, GridLength.Auto, new GridLength(1, GridUnitType.Star) }) root.RowDefinitions.Add(new RowDefinition { Height = h });
-            var sumBox = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 0, 10, 4) };
+            var sumBox = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(16, 12, 16, 12), Margin = new Thickness(0, 0, 10, 4) };
             var sumRow = new DockPanel();
             var si = Icons.Make("shield-halved", 16, B("#6ED28C")); si.Margin = new Thickness(0, 0, 12, 0); si.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(si, Dock.Left); sumRow.Children.Add(si);
             summary = new TextBlock { FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap, LineHeight = 19 };
@@ -947,9 +946,9 @@ namespace HallowVault
             Grid.SetRow(root, 1); outer.Children.Add(root);
             settingsPanel = BuildSettings(); Grid.SetRow(settingsPanel, 1); outer.Children.Add(settingsPanel);
 
-            var bar = new Border { Background = (Brush)FindResource("Panel"), Padding = new Thickness(20, 6, 20, 6) };
+            var bar = new Border { Padding = new Thickness(24, 8, 24, 8) };
             var barRow = new DockPanel();
-            var ver = new TextBlock { Text = "Hallow Vault " + Program.Version, Foreground = (Brush)FindResource("Muted"), FontSize = 11, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+            var ver = new TextBlock { Text = "v" + Program.Version, Foreground = (Brush)FindResource("Muted"), FontSize = 11, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
             DockPanel.SetDock(ver, Dock.Right); barRow.Children.Add(ver);
             status = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, MinHeight = 16 };
             barRow.Children.Add(status); bar.Child = barRow;
@@ -1437,13 +1436,13 @@ namespace HallowVault
             var cm = new ContextMenu(); var mi = new MenuItem { Header = "Files to back up (include / leave out)..." }; mi.Click += (s, e) => BuildFilters(g, this).ShowDialog(); cm.Items.Add(mi);   // v1.9
             List<string> fi0, fe0; S.Include.TryGetValue(g.Id, out fi0); S.Exclude.TryGetValue(g.Id, out fe0);
             var panel = (Brush)FindResource("Panel"); var panelHi = (Brush)FindResource("PanelHi");
-            var row = new Border { ContextMenu = cm, ToolTip = fi0 != null || fe0 != null ? "Your file rules apply (right-click to change)" : null, Background = panel, CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 10, 10, 10), Margin = new Thickness(0, 0, 0, 8), MinHeight = 72 };
+            var row = new Border { ContextMenu = cm, ToolTip = fi0 != null || fe0 != null ? "Your file rules apply (right-click to change)" : null, Background = panel, CornerRadius = new CornerRadius(16), Padding = new Thickness(10, 10, 10, 10), Margin = new Thickness(0, 0, 0, 8), MinHeight = 72 };
             var dim = rs.Count == 0 || off ? 0.6 : 1;   // (only the art and the names dim, so the buttons stay readable)
             var dp = new DockPanel();
             var art = Img(g.Header);
-            var thumb = new Border { Width = 104, Height = 50, CornerRadius = new CornerRadius(6), Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center, Opacity = dim,
+            var thumb = new Border { Width = 104, Height = 50, CornerRadius = new CornerRadius(9), Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center, Opacity = dim,
                 Background = art != null ? (Brush)new ImageBrush(art) { Stretch = Stretch.UniformToFill } : (Brush)FindResource("Bg") };
-            if (art == null) thumb.Child = Icons.Make(g.Source == "hallow" ? "shield-halved" : "gamepad", 18, B("#8F88A0"));
+            if (art == null) thumb.Child = Icons.Make(g.Source == "hallow" ? "shield-halved" : "gamepad", 18, B("#8F959F"));
             DockPanel.SetDock(thumb, Dock.Left); dp.Children.Add(thumb);
             var btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, MinWidth = 286 };   // (the same width in every row, so the columns line up)
             var quiet = new List<UIElement>();   // shown on hover (and while a button in the row has the keyboard focus)
@@ -1755,7 +1754,7 @@ namespace HallowVault
                     t.Children.Add(new TextBlock { Text = "Check: " + Checker.Words[zc.Level] + " - " + zc.Note, Foreground = T(Checker.Colors[zc.Level]), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, MaxWidth = 330 });
                 foreach (var rb in r.Children.OfType<Button>()) rb.VerticalAlignment = VerticalAlignment.Center;   // v1.18: buttons stay their size when a card has a name or a check line
                 r.Children.Add(t);
-                var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8, 8, 8), Margin = new Thickness(0, 0, 0, 6), Child = r };   // v1.17: calm cards, lighter on hover
+                var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 8, 8, 8), Margin = new Thickness(0, 0, 0, 6), Child = r };   // v1.17: calm cards, lighter on hover
                 card.MouseEnter += (s, e) => card.Background = (Brush)FindResource("PanelHi"); card.MouseLeave += (s, e) => card.Background = (Brush)FindResource("Panel");
                 card.Tag = bb; lst.Children.Add(card);
             }

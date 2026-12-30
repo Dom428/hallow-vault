@@ -265,7 +265,7 @@ namespace HallowVault
                 foreach (var d in F.Dests.ToList())
                 {
                     var dd = d; var cached = Cached(d.Path); var info = cached == null ? new Family.DestInfo { Reachable = true, Kind = "" } : cached.Item1;
-                    var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 6) };
+                    var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(12, 8, 12, 8), Margin = new Thickness(0, 0, 0, 6) };
                     var dp = new DockPanel();
                     var rm = new Button { Content = "Remove", Style = (Style)FindResource("Ghost"), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Top, ToolTip = "Stop backing up here (the versions already there stay)" };
                     rm.Click += (s, e) =>
@@ -274,7 +274,7 @@ namespace HallowVault
                         F.Dests.Remove(dd); if (F.Dests.Count == 0) F.On = false; S.Save(); WriteStatus(); Fill(); fill(); RefreshDestCache();
                     };
                     DockPanel.SetDock(rm, Dock.Right); dp.Children.Add(rm);
-                    var ic = Icons.Make("hard-drive", 16, B(info.Reachable ? "#8F88A0" : "#F07070")); ic.Margin = new Thickness(0, 2, 10, 0); ic.VerticalAlignment = VerticalAlignment.Top; DockPanel.SetDock(ic, Dock.Left); dp.Children.Add(ic);
+                    var ic = Icons.Make("hard-drive", 16, B(info.Reachable ? "#8F959F" : "#F07070")); ic.Margin = new Thickness(0, 2, 10, 0); ic.VerticalAlignment = VerticalAlignment.Top; DockPanel.SetDock(ic, Dock.Left); dp.Children.Add(ic);
                     var tx = new StackPanel();
                     tx.Children.Add(new TextBlock { Text = d.Path, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
                     DateTime ls; var vers = cached == null ? -1 : cached.Item2;

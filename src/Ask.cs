@@ -83,7 +83,7 @@ namespace HallowVault
             if (!string.IsNullOrEmpty(s.Detail)) sp.Children.Add(new TextBlock { Text = s.Detail, Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(30, 0, 0, 10) });
             if (s.SafeNote)
             {
-                var safe = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 9, 12, 9), Margin = new Thickness(30, 2, 0, 0) };
+                var safe = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 9, 12, 9), Margin = new Thickness(30, 2, 0, 0) };
                 var sr = new DockPanel(); var si = Icons.Make("shield-halved", 14, B("#6ED28C")); si.Margin = new Thickness(0, 0, 10, 0); si.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(si, Dock.Left); sr.Children.Add(si);
                 sr.Children.Add(new TextBlock { Text = "Your current saves are backed up first, so you can always come back to them.", TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
                 safe.Child = sr; sp.Children.Add(safe);
@@ -115,7 +115,7 @@ namespace HallowVault
         }
         static Border Ring(AskView v, Button b)
         {
-            var r = new Border { Child = b, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(10), Padding = new Thickness(1), Margin = new Thickness(6, 4, 0, 0), BorderBrush = Brushes.Transparent };
+            var r = new Border { Child = b, BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(16), Padding = new Thickness(1), Margin = new Thickness(6, 4, 0, 0), BorderBrush = Brushes.Transparent };
             v.Rings[b] = r; return r;
         }
         static void Mark(AskView v, Button focused)

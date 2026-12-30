@@ -60,25 +60,25 @@ namespace HallowVault
         // ---- the palettes: today's dark values -> the family light values (resource keys stay the same)
         public static readonly Dictionary<string, string> LightOf = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            { "#16121C", "#F6F4FA" },   // Bg
-            { "#211B2A", "#FFFFFF" },   // Panel
-            { "#2E2639", "#EEEAF5" },   // PanelHi
-            { "#3A3248", "#DAD3E6" },   // Line
-            { "#ECE8F4", "#1E1A26" },   // Text
-            { "#8F88A0", "#6B6478" },   // Muted
-            { "#CFC8DC", "#423B50" },   // v1.17: quiet (Ghost) buttons' text, as in Hallow Hub
+            { "#0F1114", "#F5F6F8" },   // Bg
+            { "#16191D", "#FFFFFF" },   // Panel
+            { "#1F2329", "#EBEDF1" },   // PanelHi
+            { "#292E35", "#D9DDE3" },   // Line
+            { "#ECEEF1", "#16181C" },   // Text
+            { "#8F959F", "#5F6570" },   // Muted
+            { "#C8CCD3", "#3A3F48" },   // v1.17: quiet (Ghost) buttons' text, as in Hallow Hub
             { "#A98BE0", "#7A5CC0" },   // lilac
             { "#6ED28C", "#1E8E4F" },   // green
             { "#F0BE5A", "#A66A00" },   // amber
             { "#F07070", "#C2333F" },   // red
-            { "#241E2E", "#FFFFFF" },   // menus, tooltips, combo popups, the settings panel
-            { "#2A2333", "#FFFFFF" },   // buttons, combo boxes
-            { "#1A1522", "#FFFFFF" },   // text fields
-            { "#55496A", "#B9AED0" },   // button border on hover
-            { "#C8414B", "#E4DCF2" },   // a pressed toggle (the Settings button while the panel is open): a lilac tint, not red
-            { "#E05A64", "#7A5CC0" },
-            { "#58566A", "#C9C2D6" },   // switch off: track
-            { "#CDCAD6", "#FFFFFF" },   //             knob
+            { "#1A1D22", "#FFFFFF" },   // menus, tooltips, combo popups, the settings panel
+            { "#1E2227", "#FFFFFF" },   // buttons, combo boxes
+            { "#131518", "#FFFFFF" },   // text fields
+            { "#454C56", "#B4BAC4" },   // button border on hover
+            { "#C8414B", "#E2E5EA" },   // a pressed toggle: a quiet grey, not red
+            { "#E05A64", "#B4BAC4" },
+            { "#555B66", "#7D838E" },   // switch off: track
+            { "#D3D6DB", "#FFFFFF" },   //             knob
         };
         // a colour in the look in use (dark values pass through in dark mode, and anything not in the palette always does)
         public static string Map(string hex) { string l; return Light && hex != null && LightOf.TryGetValue(hex, out l) ? l : hex; }
@@ -87,7 +87,7 @@ namespace HallowVault
         public static string LightXaml(string xaml)
         {
             xaml = Regex.Replace(xaml, "#[0-9A-Fa-f]{6}\\b", m => { string l; return LightOf.TryGetValue(m.Value, out l) ? l : m.Value; });
-            return xaml.Replace("x:Name=\"hl\" Background=\"#FFFFFF\"", "x:Name=\"hl\" Background=\"#1E1A26\"");   // hover darkens on light
+            return xaml.Replace("x:Name=\"hl\" Background=\"#FFFFFF\"", "x:Name=\"hl\" Background=\"#16181C\"");   // hover darkens on light
         }
 
         // ---- colour maths (WCAG)
@@ -128,11 +128,11 @@ namespace HallowVault
             }
             return x;
         }
-        // the accent for text, thin lines and icons on light surfaces (v1.15: against Panel 2 #EEEAF5, the darkest one it sits on,
-        // so it also reads on the background #F6F4FA and on white)
-        public static string TextAccent(string accent) { return Darken(accent, 4.5, "#EEEAF5"); }
+        // the accent for text, thin lines and icons on light surfaces (v1.15: against Panel 2 #EBEDF1, the darkest one it sits on,
+        // so it also reads on the background #F5F6F8 and on white)
+        public static string TextAccent(string accent) { return Darken(accent, 4.5, "#EBEDF1"); }
         // text on a filled accent: the family's dark text or white, whichever reads better
-        public static string FillText(string fill) { return Contrast(fill, "#1E1A26") >= Contrast(fill, "#FFFFFF") ? "#1E1A26" : "#FFFFFF"; }
+        public static string FillText(string fill) { return Contrast(fill, "#16181C") >= Contrast(fill, "#FFFFFF") ? "#16181C" : "#FFFFFF"; }
         public static string OnAccent(string accent) { return FillText(accent); }
         // v1.15: the light fill for accent buttons, chips and selected items: the accent itself if its text reaches 4.5:1,
         // else the accent darkened until white text does (violet #8B5CF6: white text was 4.23:1)

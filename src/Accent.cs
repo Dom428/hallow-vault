@@ -55,7 +55,7 @@ namespace HallowVault
             if (light)
             {
                 xaml = Look.LightXaml(xaml);
-                // thin accent lines (caret, focused field) use the darker text accent (v1.15: >= 4.5:1 on Panel 2 #EEEAF5);
+                // thin accent lines (caret, focused field) use the darker text accent (v1.15: >= 4.5:1 on Panel 2 #EBEDF1);
                 // v1.15: filled accents (buttons, chips that are on) use the family fill rule - the accent, or darker with white text when
                 // neither text colour reaches 4.5:1 on it (violet) - with the fill's own text colour and a 0.9 hover
                 // (placeholders first, so the accent swap below can't touch them)
