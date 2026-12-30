@@ -6,6 +6,14 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed)
 4. Hallow Vault opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 1.20
+- Search the Backup log and Check backups the same way as your games (Ctrl+F): a name, "failed",
+  "damaged" or a date.
+- New PC? Hallow family backup > Restore can now put your old PC's version onto this one. Vault first
+  lists every file it would write and where. Close the apps it names (it never closes them for you);
+  files it replaces are kept, and if it's cut off half-way it can put everything back. Hallow Keys'
+  encrypted backups go into the folder Keys uses on this PC, unopened.
+
 WHAT'S NEW IN 1.19
 - Switches, tabs and option buttons work for screen readers and other accessibility tools: flipping one saves the
   setting or opens the page, just like a click.

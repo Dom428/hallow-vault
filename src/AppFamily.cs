@@ -42,6 +42,7 @@ namespace HallowVault
             famWatch.Tick += (s, e) => { FamilyTick(false, null); RefreshDestCache(); };
             famWatch.Start();
             RefreshDestCache();
+            if (FamilyMove.Unfinished(VaultSettings.Dir).Count > 0) Notify("Hallow family backup", "A restore from another PC was cut off. Open Hallow Vault > Family backup > Restore to put back what was there before.");   // v1.20
             var first = new DispatcherTimer { Interval = TimeSpan.FromMinutes(2) }; first.Tick += (s, e) => { first.Stop(); FamilyTick(false, null); }; first.Start();
         }
 
@@ -160,6 +161,12 @@ namespace HallowVault
             Fill(); Snap.Save(this, System.IO.Path.Combine(dir, "main-family.png"), 1060, 740);
             var fw = BuildFamily(this); Snap.Save(fw, System.IO.Path.Combine(dir, "family.png"), fw.Width, 0);
             var rw = BuildFamilyRestore(this); Snap.Save(rw, System.IO.Path.Combine(dir, "family-restore.png"), rw.Width, 0);
+            // v1.20: another PC's version: ticking its apps, the list of what would be written, and an app that has to be closed first
+            var ov = F.Dests.SelectMany(d => Family.Versions(d.Path)).FirstOrDefault(v => !v.ThisPc); if (ov == null) return;
+            var rb = FirstOf<RadioButton>(rw.Content as DependencyObject, x => x.Tag as string == ov.File); if (rb != null) { rb.IsChecked = true; Snap.Save(rw, System.IO.Path.Combine(dir, "family-restore-other.png"), rw.Width, 0); }
+            var keys = Family.Groups(Family.ReadManifest(ov.File)).Where(g => FamilyMove.Blocked(g.Kind, g.App) == null).Select(g => g.Key).ToList(); Func<FamilyMove.Plan> mk = () => FamilyMove.Make(ov.File, keys);
+            var mw = BuildFamilyMove(this, mk(), new List<string>(), mk, (p, r) => { }); Snap.Save(mw, System.IO.Path.Combine(dir, "family-move.png"), mw.Width, 0);
+            mw = BuildFamilyMove(this, mk(), new List<string> { "Hallow Hub", "Hallow Mixer" }, mk, (p, r) => { }); Snap.Save(mw, System.IO.Path.Combine(dir, "family-move-running.png"), mw.Width, 0);
         }
         // ================================================================ the Family backup window
         void ShowFamily()
@@ -347,6 +354,29 @@ namespace HallowVault
             return true;
         }
 
+        // v1.20: another PC's version: make the list of what would be written (in the background, the zip may be on a NAS), then show it
+        void MoveFrom(Window w, string zip, List<string> keys, TextBlock result, Button go)
+        {
+            go.IsEnabled = false; result.Foreground = (Brush)FindResource("Text"); result.Text = "Looking at what would be written...";
+            new Thread(() =>
+            {
+                var plan = FamilyMove.Make(zip, keys); var running = plan.Running();
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    go.IsEnabled = true; if (!w.IsVisible) return;
+                    if (plan.Problem != null) { result.Text = plan.Problem + " Nothing was written."; result.Foreground = T("#F07070"); return; }
+                    result.Text = "";
+                    BuildFamilyMove(w, plan, running, () => FamilyMove.Make(zip, keys), (p, r) =>
+                    {
+                        result.Text = "\u2713 " + Pl(r.Written, "file") + " written from " + p.Pc + "." + (r.SafetyDir != null ? " The " + Pl(r.Kept, "file") + " replaced " + (r.Kept == 1 ? "is" : "are") + " kept in " + r.SafetyDir + "." : "")
+                            + (p.Files.Any(f => f.Writes && f.Item.Kind == "keys") ? "\nFinish in Hallow Keys: Import and export > Restore backup (master password and Secret Key, or your recovery code)." : "")
+                            + (p.Files.Any(f => f.Writes && f.Item.Kind == "authenticator") ? "\nFinish on your phone: Hallow Authenticator > Restore from the PC (with that backup's password)." : "");
+                        result.Foreground = T("#6ED28C"); FamilyTick(false, null);
+                    }).ShowDialog();
+                }));
+            }) { IsBackground = true, Name = "Family restore list" }.Start();
+        }
+
         // ================================================================ restore: a date, then per app (Test restore checks without restoring)
         Window BuildFamilyRestore(Window owner)
         {
@@ -354,6 +384,7 @@ namespace HallowVault
             var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
             sp.Children.Add(new TextBlock { Text = "Restore from the Hallow family backup", FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
             sp.Children.Add(Muted("Pick a date, then the apps to put back. Settings go back only once that app is closed - Vault asks it to quit first - and the files they replace are kept. Hallow Keys and Authenticator backups go back as files into the folder that app restores from; you finish in that app. Test restore checks a version without restoring anything.", 12, 0));
+            var cut = new ContentControl { Focusable = false }; Action showCut = null; showCut = () => cut.Content = FamilyUnfinished(w, showCut); showCut(); sp.Children.Add(cut);   // v1.20: a restore that was cut off
             var dests = F.Dests.Where(d => { var c = Cached(d.Path); return c == null || c.Item1.Reachable; }).ToList();
             var top = new DockPanel { Margin = new Thickness(0, 8, 0, 6) };
             var from = new ComboBox { Style = (Style)FindResource("Combo"), MinWidth = 300 };
@@ -370,17 +401,21 @@ namespace HallowVault
             var go = new Button { Content = "Restore ticked", Style = (Style)FindResource("Accent"), Margin = new Thickness(0, 0, 8, 0), IsEnabled = false };
             var cancel = new Button { Content = "Close", Style = (Style)FindResource("Ghost"), IsCancel = true };
             row.Children.Add(test); row.Children.Add(go); row.Children.Add(cancel); sp.Children.Add(row);
-            Family.Snapshot pickV = null; string pickDest = null; var boxes = new List<Tuple<CheckBox, Family.Group>>();
+            Family.Snapshot pickV = null; string pickDest = null; bool other = false;   // other: made on another PC (v1.20)
+            var boxes = new List<Tuple<CheckBox, Family.Group>>();
             Action showApps = () =>
             {
                 apps.Children.Clear(); boxes.Clear(); go.IsEnabled = false;
                 if (pickV == null) { apps.Children.Add(Muted("Pick a date on the left.")); return; }
                 var man = Family.ReadManifest(pickV.File);
                 if (man == null) { apps.Children.Add(new TextBlock { Text = "This version can't be read - try Test restore, or another date.", Foreground = T("#F07070"), TextWrapping = TextWrapping.Wrap }); return; }
+                other = !pickV.ThisPc || FamilyMove.OtherPc(man); go.Content = other ? "See what will be written..." : "Restore ticked";
                 apps.Children.Add(new TextBlock { Text = pickV.When.ToString("dddd d MMM yyyy, HH:mm") + (pickV.ThisPc ? "" : "  (from " + pickV.Pc + ")"), FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
+                if (other) apps.Children.Add(Muted("From another PC: Vault first lists every file it would write here, and where. Nothing is written until you say so, and you close those apps yourself first."));
                 foreach (var g in Family.Groups(man))
                 {
-                    var cb = new SwitchBox { Content = new TextBlock { Text = g.Label + "   \u00B7   " + g.Files + (g.Files == 1 ? " file" : " files") + ", " + VaultSettings.Size(g.Bytes) + (g.Kind == "settings" && g.App == "Vault" ? "   \u00B7   not while Vault runs" : ""), TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 0, 0, 2), IsEnabled = !(g.Kind == "settings" && g.App == "Vault") };
+                    var no = other ? FamilyMove.Blocked(g.Kind, g.App) : g.Kind == "settings" && g.App == "Vault" ? "not while Vault runs" : null;
+                    var cb = new SwitchBox { Content = new TextBlock { Text = g.Label + "   \u00B7   " + g.Files + (g.Files == 1 ? " file" : " files") + ", " + VaultSettings.Size(g.Bytes) + (no != null ? "   \u00B7   " + no : ""), TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 0, 0, 2), IsEnabled = no == null };
                     cb.Click += (s, e) => go.IsEnabled = boxes.Any(b => b.Item1.IsChecked == true);
                     boxes.Add(Tuple.Create((CheckBox)cb, g)); apps.Children.Add(cb);
                 }
@@ -394,7 +429,7 @@ namespace HallowVault
                 RadioButton first = null;
                 foreach (var v in vs)
                 {
-                    var vv = v; var rb = new SwitchRadio { GroupName = "famver", Margin = new Thickness(0, 0, 0, 4), Foreground = (Brush)FindResource("Text"), Content = new TextBlock { Text = v.When.ToString("ddd d MMM yyyy, HH:mm") + (v.ThisPc ? "" : "  \u00B7  " + v.Pc) + "\n" + VaultSettings.Ago(v.When) + "  \u00B7  " + VaultSettings.Size(v.Bytes), TextWrapping = TextWrapping.Wrap } };
+                    var vv = v; var rb = new SwitchRadio { GroupName = "famver", Tag = v.File, Margin = new Thickness(0, 0, 0, 4), Foreground = (Brush)FindResource("Text"), Content = new TextBlock { Text = v.When.ToString("ddd d MMM yyyy, HH:mm") + (v.ThisPc ? "" : "  \u00B7  " + v.Pc) + "\n" + VaultSettings.Ago(v.When) + "  \u00B7  " + VaultSettings.Size(v.Bytes), TextWrapping = TextWrapping.Wrap } };
                     rb.Checked += (s, e) => { pickV = vv; result.Text = ""; showApps(); };
                     vlist.Children.Add(rb); if (first == null) first = rb;
                 }
@@ -412,6 +447,7 @@ namespace HallowVault
             go.Click += (s, e) =>
             {
                 var pick = boxes.Where(b => b.Item1.IsChecked == true).Select(b => b.Item2).ToList(); if (pick.Count == 0 || pickV == null) return;
+                if (other) { MoveFrom(w, pickV.File, pick.Select(g => g.Key).ToList(), result, go); return; }   // v1.20
                 var closing = pick.Where(g => g.Kind == "settings" && g.App != "Hallow").Select(g => "Hallow " + g.App).ToList();
                 if (!Ask(w, new AskSpec { Title = "Restore", Question = "Put back from " + pickV.When.ToString("dddd d MMM, HH:mm") + "?", Detail = string.Join("\n", pick.Select(g => "  \u2022 " + g.Label)) + (closing.Count > 0 ? "\n\nIf they're running, " + string.Join(", ", closing) + (closing.Count == 1 ? " is" : " are") + " asked to quit first. The files they replace are kept." : ""), Go = "Put back", Stay = "Cancel", Tone = AskTone.Careful, Icon = "clock-rotate-left" })) return;
                 var zip = pickV.File; var keys = pick.Select(g => g.Key).ToList(); var dest = pickDest; var safety = VaultSettings.Dir;

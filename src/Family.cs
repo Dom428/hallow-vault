@@ -195,6 +195,18 @@ namespace HallowVault
             if (clips) items.AddRange(ClipFavourites(notes));
             return items;
         }
+        // v1.20: what a restore accepts - the same rules as Collect, for a path inside a family backup ("HallowHub", "sub", "file.json")
+        public static bool IsApp(string folder) { return AppFolder.IsMatch(folder) && !NotApps.Contains(folder); }
+        public static bool IsKeysBackup(string name) { return KeysBackupName.IsMatch(name); }
+        public static bool IsAuthBackup(string name) { return AuthBackupName.IsMatch(name); }
+        public static bool Holds(string[] path)
+        {
+            if (path.Length < 2 || SkipFile(path[path.Length - 1])) return false;
+            if (path[0].Equals("HallowKeys", StringComparison.OrdinalIgnoreCase)) return path.Length == 2 && KeysAllow.Contains(path[1]);
+            string[] extra; SkipPerApp.TryGetValue(path[0], out extra);
+            for (int i = 1; i < path.Length - 1; i++) if (SkipDirs.Contains(path[i]) || path[i].EndsWith(".WebView2", StringComparison.OrdinalIgnoreCase) || (i == 1 && extra != null && extra.Any(p => Like(path[i], p)))) return false;
+            return true;
+        }
         static bool IsLink(string d) { try { return (File.GetAttributes(d) & FileAttributes.ReparsePoint) != 0; } catch { return true; } }
         // a WebView2 / Chromium user data folder (a browser profile): never backed up
         static bool IsBrowserData(string d)
@@ -615,12 +627,6 @@ namespace HallowVault
             }
             return o.OrderBy(x => x.Kind == "settings" ? 0 : x.Kind == "keys" ? 1 : x.Kind == "authenticator" ? 2 : 3).ThenBy(x => x.Label).ToList();
         }
-        public static string Untoken(string source)
-        {
-            if (source.StartsWith("%APPDATA%\\", StringComparison.OrdinalIgnoreCase)) return System.IO.Path.Combine(Roaming, source.Substring(10));
-            if (source.StartsWith("%LOCALAPPDATA%\\", StringComparison.OrdinalIgnoreCase)) return System.IO.Path.Combine(Local, source.Substring(15));
-            return source;
-        }
         public class RestoreResult { public List<string> Done = new List<string>(), Skipped = new List<string>(), Notes = new List<string>(); public int Files; public string SafetyDir; }
         // settings go back into the app's real folder only once that app is closed (asked to quit through its pipe first); every file
         // they replace is kept in <safety> first. Keys / Authenticator backups go back as files into the folder that app's own restore
@@ -629,6 +635,7 @@ namespace HallowVault
         {
             var res = new RestoreResult(); var want = new HashSet<string>(keys ?? new string[0]);
             var man = ReadManifest(zip); if (man == null) { res.Notes.Add("that version can't be read"); return res; }
+            if (FamilyMove.OtherPc(man)) { res.Notes.Add("that version is from " + man.Pc + " - another PC's versions are restored through the list of what will be written (FamilyMove)"); return res; }   // v1.20
             res.SafetyDir = System.IO.Path.Combine(safetyRoot, "family-restore-safety", DateTime.Now.ToString("yyyy-MM-dd HHmmss"));
             using (var fs = new FileStream(zip, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             using (var z = new ZipArchive(fs, ZipArchiveMode.Read))
@@ -647,7 +654,7 @@ namespace HallowVault
                         foreach (var it in items)
                         {
                             var data = Bytes(z, it); if (data == null) { res.Notes.Add(it.Entry + " is damaged in this version - left as it is"); continue; }
-                            var to = Untoken(it.Source);
+                            string bad; var to = FamilyMove.Target(it, out bad); if (to == null) { res.Notes.Add(it.Entry + " was left out: " + bad); continue; }   // v1.20: only ever into that app's own folder
                             if (File.Exists(to))
                             {
                                 if (Sha(ReadBytes(to)) == it.Sha256) continue;   // already the same
@@ -666,9 +673,8 @@ namespace HallowVault
                         foreach (var it in items)
                         {
                             var data = Bytes(z, it); if (data == null) { res.Notes.Add(it.Entry + " is damaged in this version - left out"); continue; }
-                            var name = it.Entry.Substring(it.Entry.LastIndexOf('/') + 1);
-                            var dir = g.Kind == "keys" ? KeysBackupFolder() : System.IO.Path.Combine(AuthDir, it.Entry.Split('/')[1]);
-                            var to = System.IO.Path.Combine(dir, name);
+                            string bad; var to = FamilyMove.Target(it, out bad); if (to == null) { res.Notes.Add(it.Entry + " was left out: " + bad); continue; }
+                            var name = System.IO.Path.GetFileName(to); var dir = System.IO.Path.GetDirectoryName(to);
                             if (File.Exists(to))
                             {
                                 if (Sha(ReadBytes(to)) == it.Sha256) { same++; continue; }

@@ -23,14 +23,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Vault")]
 [assembly: AssemblyProduct("Hallow Vault")]
 [assembly: AssemblyDescription("Backs up your game saves and the whole Hallow family, and puts any version back")]
-[assembly: AssemblyVersion("1.19.0.0")]
-[assembly: AssemblyFileVersion("1.19.0.0")]
+[assembly: AssemblyVersion("1.20.0.0")]
+[assembly: AssemblyFileVersion("1.20.0.0")]
 
 namespace HallowVault
 {
     public static class Program
     {
-        public const string Version = "1.19";
+        public const string Version = "1.20";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -236,7 +236,7 @@ namespace HallowVault
         // ================================================================ v1.12: check backups (read-only) and games you add
         bool checking; string checkProgress; List<FolderCheck> checkResults; string checkScope;   // checkScope: null = the whole vault, else one game folder
         readonly Dictionary<string, ZipCheck> zipChecks = new Dictionary<string, ZipCheck>(StringComparer.OrdinalIgnoreCase);
-        Window checkWin; StackPanel checkBody; TextBlock checkState;
+        Window checkWin; StackPanel checkBody; FindUi checkFind; TextBlock checkState;
         Dictionary<string, string> FolderNames(string root)
         {
             var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -339,7 +339,8 @@ namespace HallowVault
             var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
             sp.Children.Add(new TextBlock { Text = "Check backups", FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
             sp.Children.Add(new TextBlock { Text = "Every zip must open, every file in it must match its checksum, and the files must match the list Vault wrote down when it made the backup. This only reads - nothing is changed or deleted.", Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
-            checkBody = new StackPanel(); sp.Children.Add(checkBody);
+            checkFind = MakeFind(w, "Find a game", "Find a game by name, result (fine, worth a look, damaged), what's wrong or a backup's date", RefreshCheckWindow);   // v1.20
+            sp.Children.Add(checkFind.Bar); checkBody = new StackPanel(); sp.Children.Add(checkBody);
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
             var again = new Button { Content = "Check again", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0) };
             again.Click += (s, e) => { var g = checkScope == null ? null : games.FirstOrDefault(x => string.Equals(Backups.GameDir(Root, x), checkScope, StringComparison.OrdinalIgnoreCase)); RunCheck(g); };
@@ -352,17 +353,19 @@ namespace HallowVault
         {
             if (checkBody == null) return;
             checkBody.Children.Clear();
+            checkFind.Bar.Visibility = !checking && checkResults != null && checkResults.Count > 1 ? Visibility.Visible : Visibility.Collapsed;   // one game or none: nothing to search
             if (checking) { checkBody.Children.Add(new TextBlock { Text = checkProgress, Foreground = T("#F0BE5A"), FontWeight = FontWeights.SemiBold }); return; }
             var res = checkResults;
             if (res == null) { checkBody.Children.Add(new TextBlock { Text = "Not checked yet.", Foreground = (Brush)FindResource("Muted") }); return; }
             var head = new TextBlock { Text = CheckMessage(res, checkScope == null ? null : new Game { Name = res.Count > 0 ? res[0].Name : "This game" }), FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 10),
                 Foreground = T(Checker.Colors[res.Count == 0 ? 0 : Math.Max(0, res.Max(f => f.Level))]) };
             checkBody.Children.Add(head);
-            var lst = new StackPanel();
+            var lst = new StackPanel(); var words = checkFind.Bar.Visibility == Visibility.Visible ? checkFind.Words : new string[0]; int shown = 0;
             foreach (var f in res.OrderByDescending(x => x.Level).ThenBy(x => x.Name, StringComparer.OrdinalIgnoreCase))
             {
-                var lv = Math.Max(0, f.Level);
-                var d = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
+                if (!GameFilter.Matches(words, f.Name, ListFilter.CheckTexts(f))) continue;
+                shown++; var lv = Math.Max(0, f.Level);
+                var d = new DockPanel { Margin = new Thickness(0, 0, 0, 4), Tag = f };
                 var dot = new System.Windows.Shapes.Ellipse { Width = 10, Height = 10, Fill = B(Checker.Colors[lv]), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center };
                 DockPanel.SetDock(dot, Dock.Left); d.Children.Add(dot);
                 var nm = new TextBlock { Text = f.Name, FontWeight = FontWeights.SemiBold, Width = 210, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = f.Dir }; DockPanel.SetDock(nm, Dock.Left); d.Children.Add(nm);
@@ -374,13 +377,13 @@ namespace HallowVault
                     var zz = z; var show = new Button { Content = "Open folder", Tag = "icon", Width = 28, Height = 26, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), Margin = new Thickness(8, 0, 0, 0), ToolTip = "Show this backup in its folder" };
                     show.Click += (s, e) => { try { Process.Start("explorer.exe", "/select,\"" + zz.File + "\""); } catch { } };
                     DockPanel.SetDock(show, Dock.Right); zd.Children.Add(show);
-                    var bi = System.IO.Path.GetFileNameWithoutExtension(z.File); DateTime made;
-                    var label = DateTime.TryParseExact(bi, "yyyy-MM-dd HH.mm.ss", null, System.Globalization.DateTimeStyles.None, out made) ? made.ToString("d MMM yyyy, HH:mm") : System.IO.Path.GetFileName(z.File);
+                    var label = ListFilter.ZipLabel(z.File);
                     zd.Children.Add(new TextBlock { Text = label + " - " + Checker.Words[z.Level] + ": " + z.Note, TextWrapping = TextWrapping.Wrap, FontSize = 11.5, Foreground = T(Checker.Colors[z.Level]) });
                     lst.Children.Add(zd);
                 }
             }
             if (res.Count == 0) lst.Children.Add(new TextBlock { Text = "No backups in " + Root + " yet.", Foreground = (Brush)FindResource("Muted") });
+            checkFind.Show(shown, res.Count, "game", "games"); checkBody.Children.Add(checkFind.Empty);
             checkBody.Children.Add(new ScrollViewer { Content = lst, MaxHeight = 400, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
             if (res.Any(f => f.Level == 2))
                 checkBody.Children.Add(new TextBlock { Text = "A damaged backup can't be put back in full. Vault keeps it anyway (nothing is deleted) and your other versions aren't affected - press Back up on that game for a fresh copy, and pin a good version if you want it kept.", Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0) });
@@ -487,31 +490,6 @@ namespace HallowVault
             DateTime last; if (DateTime.TryParse(S.LastScheduled, out last) && (DateTime.Now - last).TotalHours < S.EveryHours) return;
             S.LastScheduled = DateTime.Now.ToString("o"); S.Save();
             foreach (var g in Backable()) Enqueue(g, "every " + (S.EveryHours == 1 ? "hour" : S.EveryHours + " hours"));
-        }
-        Window BuildLog(Window owner)
-        {
-            var w = Dialog("Backup log", 760, owner);
-            var sp = new StackPanel { Margin = new Thickness(24, 20, 24, 20) };
-            sp.Children.Add(new TextBlock { Text = "Backup log", FontSize = 18, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 4) });
-            sp.Children.Add(new TextBlock { Text = "Newest first - what was backed up, skipped, refused or failed. It stays on this PC.", Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 0, 0, 10) });
-            var lst = new StackPanel(); var lines = Log.Recent(300);
-            if (lines.Count == 0) lst.Children.Add(new TextBlock { Text = "Nothing yet.", Foreground = (Brush)FindResource("Muted") });
-            foreach (var l in lines)
-            {
-                var d = new DockPanel { Margin = new Thickness(0, 0, 0, 3) };
-                var t = new TextBlock { Text = l[0].Length >= 16 ? l[0].Substring(5, 11) : l[0], Width = 92, Foreground = (Brush)FindResource("Muted") }; DockPanel.SetDock(t, Dock.Left); d.Children.Add(t);
-                var gname = new TextBlock { Text = l[1], Width = 150, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis }; DockPanel.SetDock(gname, Dock.Left); d.Children.Add(gname);
-                var what = l[2]; var col = what.StartsWith("backed up") || what.StartsWith("restored") || what.StartsWith("imported") ? "#6ED28C" : what.StartsWith("refused") || what.StartsWith("failed") ? "#F07070" : what.StartsWith("waiting") ? "#F0BE5A" : null;
-                d.Children.Add(new TextBlock { Text = what, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = what, Foreground = col == null ? (Brush)FindResource("Muted") : T(col) });
-                lst.Children.Add(d);
-            }
-            sp.Children.Add(new ScrollViewer { Content = lst, MaxHeight = 440, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
-            var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 12, 0, 0) };
-            var open = new Button { Content = "Open folder", Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 8, 0) };
-            open.Click += (s, e) => { try { Process.Start("explorer.exe", System.IO.File.Exists(Log.File) ? "/select,\"" + Log.File + "\"" : "\"" + VaultSettings.Dir + "\""); } catch { } };
-            var close = new Button { Content = "Close", Style = (Style)FindResource("Ghost"), IsCancel = true };
-            row.Children.Add(open); row.Children.Add(close); sp.Children.Add(row);
-            w.Content = sp; return w;
         }
         // include / leave-out patterns for one game, with a live count of what a backup would hold
         Window BuildFilters(Game g, Window owner)
@@ -2006,6 +1984,14 @@ namespace HallowVault
             settingsPanel.Visibility = Visibility.Visible; var ssv = settingsPanel.Child as ScrollViewer;
             if (ssv != null) { ssv.ScrollToEnd(); ssv.UpdateLayout(); Snap.Save(this, System.IO.Path.Combine(dir, "settings-keys.png"), 1060, 740); ssv.ScrollToEnd(); ssv.UpdateLayout(); Snap.Save(this, System.IO.Path.Combine(dir, "settings-keys.png"), 1060, 740); }
             settingsPanel.Visibility = Visibility.Collapsed;
+            // v1.20: the same search in the Backup log and Check backups
+            foreach (var x in new[] { Tuple.Create("log", BuildLog(this), "failed dec"), Tuple.Create("check", BuildCheck(this), "damaged") })
+            {
+                var lb = FirstOf<TextBox>(x.Item2.Content as DependencyObject, y => y.Style == (Style)FindResource("Search")); if (lb == null) continue;
+                lb.Text = x.Item3; Snap.Save(x.Item2, System.IO.Path.Combine(dir, x.Item1 + "-find.png"), x.Item2.Width, 0);
+                lb.Text = "zzz"; Snap.Save(x.Item2, System.IO.Path.Combine(dir, x.Item1 + "-find-none.png"), x.Item2.Width, 0); lb.Text = "";
+            }
+            checkBody = null;
             if (named != null)
             {
                 var rw = BuildRestore(named); Snap.Save(rw, System.IO.Path.Combine(dir, "restore-named.png"), rw.Width, 0);

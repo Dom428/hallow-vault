@@ -13,6 +13,7 @@ namespace HallowVault
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("1.20", new[] { "Search the Backup log and Check backups the same way as your games (Ctrl+F)", "New PC? Restore the Hallow family backup made on your old one: Vault lists every file it would write first, keeps a copy of what it replaces, and can put everything back if it's cut off" }),
             Tuple.Create("1.19", new[] { "Switches, tabs and option buttons work for screen readers and other accessibility tools: flipping one saves the setting or opens the page, just like a click" }),
             Tuple.Create("1.18", new[] { "Find a game: type in the search box (Ctrl+F) or pick Needs a look, Not backed up yet or Turned off", "Name a version (\"before the final boss\") in Restore, find versions by name, reason or date, and Restore to a folder - a version's files go into a new folder without touching your saves", "Keyboard shortcuts: Ctrl+B back up everything, Ctrl+N add a game, F5 look again, Ctrl+L backup log, Ctrl+, Settings (listed in Settings)" }),
             Tuple.Create("1.17.3", new[] { "Questions and messages in Vault's own look instead of Windows' plain message boxes: verb buttons (\"Remove game\" / \"Keep it\"), red for removing or stopping, the safe choice focused, Esc cancels" }),

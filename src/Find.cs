@@ -1,6 +1,7 @@
 // Hallow Vault v1.18 - find a game and keyboard shortcuts. Pure logic (no windows), so the tests can run it on thousands of made-up games.
 //   GameFilter: the search box (every word must match the name, the launcher or a save place; punctuation and case don't matter) and the
 //               filter pills (All / Needs a look / Not backed up yet / Turned off).
+//   ListFilter: (1.20) what the same search looks through in the Backup log and Check backups.
 //   Shortcuts:     the main window's shortcuts (Ctrl+F find, Ctrl+B back up everything, Ctrl+N add a game, F5 look again, Ctrl+L backup log,
 //               Ctrl+, Settings, Esc clears the search or closes Settings).
 using System;
@@ -55,6 +56,28 @@ namespace HallowVault
             return true;
         }
         static string Squash(string s) { return new string(s.Where(char.IsLetterOrDigit).ToArray()); }
+    }
+
+    // v1.20: the texts (besides the game's name) the Backup log's and Check backups' search looks through, with GameFilter's own rules
+    public static class ListFilter
+    {
+        // a log line (time, game, what): what happened, the time as written and as shown, and "Tuesday 29 December 2026" ("29 dec" finds it)
+        public static string[] LogTexts(string[] line)
+        {
+            DateTime t; var time = line.Length > 0 ? line[0] : "";
+            return new[] { line.Length > 2 ? line[2] : null, time, DateTime.TryParse(time, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out t) ? t.ToString("dddd d MMMM yyyy") : null };
+        }
+        // one game in Check backups: its result ("fine", "worth a look", "damaged"), the summary, and each listed backup's date and problem
+        public static string[] CheckTexts(FolderCheck f)
+        {
+            return new[] { Checker.Words[Math.Max(0, Math.Min(2, f.Level))], f.Summary }.Concat(f.Zips.Where(z => z.Level > 0).Select(z => ZipLabel(z.File) + " " + Checker.Words[Math.Min(2, z.Level)] + " " + z.Note)).ToArray();
+        }
+        // a backup's date as shown, or its file name when it isn't one of Vault's
+        public static string ZipLabel(string file)
+        {
+            DateTime made;
+            return DateTime.TryParseExact(System.IO.Path.GetFileNameWithoutExtension(file), "yyyy-MM-dd HH.mm.ss", null, System.Globalization.DateTimeStyles.None, out made) ? made.ToString("d MMM yyyy, HH:mm") : System.IO.Path.GetFileName(file);
+        }
     }
 
     public static class Shortcuts

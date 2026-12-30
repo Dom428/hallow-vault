@@ -20,7 +20,7 @@ using System.Windows.Input;
 
 namespace HallowVault.Tests
 {
-    public static class Run
+    public static partial class Run
     {
         static int pass, fail;
         static void Ok(bool c, string name) { if (c) { pass++; Console.WriteLine("ok   " + name); } else { fail++; Console.WriteLine("FAIL " + name); } }
@@ -50,6 +50,14 @@ namespace HallowVault.Tests
                 Safe("versions for the family link", VersionsTests);
                 Safe("existing: backup, list, restore, pins", ExistingBasics);
                 Safe("main window find", WindowFind);
+                Safe("log and check search", ListFilterTests);
+                Safe("log and check search in their windows", WindowLists);
+                Safe("another PC's family backup: the list", MovePlan);
+                Safe("another PC's family backup: writing it", MoveApply);
+                Safe("another PC's family backup: refusing", MoveRefuses);
+                Safe("another PC's family backup: cut off", MoveCutOff);
+                Safe("another PC's family backup: unsafe entries", MoveUnsafe);
+                Safe("another PC's family backup: the window", MoveWindow);
             }
             finally { Cleanup(Dir); }
             Console.WriteLine();
@@ -410,7 +418,7 @@ namespace HallowVault.Tests
         {
             if (Directory.Exists(dir) && Directory.EnumerateFileSystemEntries(dir).Any()) { Console.WriteLine("Pick an empty or new folder."); return; }
             Directory.CreateDirectory(dir);
-            Fake(dir, 12);
+            Fake(dir, 12); PrepFamily(dir);
             Console.WriteLine("Made-up test folder ready: " + dir);
         }
     }
